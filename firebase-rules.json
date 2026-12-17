@@ -1,0 +1,379 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "presence": {
+      ".read": true,
+      ".write": true,
+      "$uid": {
+        "district": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "waiting": {
+      ".read": true,
+      ".write": true,
+      "$uid": {
+        "district": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "interests": {
+          ".validate": "newData.hasChildren()"
+        },
+        "mood": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4"
+        },
+        "moodPref": {
+          ".validate": "newData.isBoolean()"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "nationwide": {
+          ".validate": "newData.isBoolean()"
+        },
+        "roomId": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "rooms": {
+      ".read": true,
+      ".write": true,
+      "$roomId": {
+        "a": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "b": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "districtA": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "districtB": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "moodA": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4"
+        },
+        "moodB": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4"
+        },
+        "interestsA": {
+          ".validate": "newData.hasChildren()"
+        },
+        "interestsB": {
+          ".validate": "newData.hasChildren()"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "left": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "typing": {
+          "$uid": {
+            ".validate": "newData.isBoolean()"
+          }
+        },
+        "reactions": {
+          "$mid": {
+            "$uid": {
+              ".validate": "newData.isString() && newData.val().length <= 16"
+            }
+          }
+        },
+        "messages": {
+          "$mid": {
+            "from": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length <= 2000"
+            },
+            "kind": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "count": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "district": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "at": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "groupRooms": {
+      ".read": true,
+      ".write": true,
+      "$district": {
+        "members": {
+          "$uid": {
+            "district": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "at": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "messages": {
+          "$mid": {
+            "from": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length <= 2000"
+            },
+            "kind": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "count": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "district": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "at": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "reconnect": {
+      ".read": true,
+      ".write": true,
+      "$code": {
+        "a": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "b": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "district": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "districtB": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "roomId": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "reports": {
+      ".read": "auth != null && auth.token.email == 'treadingnayon@gmail.com'",
+      "$id": {
+        ".write": "!data.exists() || auth != null && auth.token.email == 'treadingnayon@gmail.com'",
+        "reason": {
+          ".validate": "newData.isString() && (newData.val() == 'abuse' || newData.val() == 'sexual' || newData.val() == 'scam' || newData.val() == 'spam' || newData.val() == 'other')"
+        },
+        "at": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "myDistrict": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "partnerDistrict": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "mode": {
+          ".validate": "newData.isString() && newData.val().length <= 10"
+        },
+        "context": {
+          ".validate": "newData.isString() && newData.val().length <= 10"
+        },
+        "reporterUid": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "reportedUid": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "reportCounts": {
+      "$target": {
+        ".read": true,
+        ".write": true,
+        "reporters": {
+          "$uid": {
+            ".validate": "newData.isBoolean()"
+          }
+        },
+        "count": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "updated": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "blocklist": {
+      ".read": "auth != null && auth.token.email == 'treadingnayon@gmail.com'",
+      "$id": {
+        ".read": true,
+        ".write": "newData.exists() || auth != null && auth.token.email == 'treadingnayon@gmail.com'",
+        "until": {
+          ".validate": "newData.isNumber()"
+        },
+        "reason": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "blocks": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "reports": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "badgeCounters": {
+      ".read": "auth != null && auth.token.email == 'treadingnayon@gmail.com'",
+      "$id": {
+        ".write": true,
+        "level": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "points": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "cleanStreak": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "totalClean": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "reactionsReceived": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "icebreakers": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "warningsTotal": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "updated": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "stats": {
+      ".read": "auth != null && auth.token.email == 'treadingnayon@gmail.com'",
+      "visits": {
+        ".read": true,
+        ".write": true,
+        ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val() || auth != null && auth.token.email == 'treadingnayon@gmail.com')"
+      },
+      "messages": {
+        ".read": true,
+        ".write": true,
+        ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val() || auth != null && auth.token.email == 'treadingnayon@gmail.com')"
+      },
+      "chatsStarted": {
+        ".read": true,
+        ".write": true,
+        ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val() || auth != null && auth.token.email == 'treadingnayon@gmail.com')"
+      },
+      "warnings": {
+        ".read": true,
+        ".write": true,
+        ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val() || auth != null && auth.token.email == 'treadingnayon@gmail.com')"
+      },
+      "blocks": {
+        ".read": true,
+        ".write": true,
+        ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val() || auth != null && auth.token.email == 'treadingnayon@gmail.com')"
+      },
+      "peak": {
+        "$date": {
+          ".read": true,
+          ".write": true,
+          ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val() || auth != null && auth.token.email == 'treadingnayon@gmail.com')"
+        }
+      },
+      "daily": {
+        "$date": {
+          "visits": {
+            ".read": true,
+            ".write": true,
+            ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val() || auth != null && auth.token.email == 'treadingnayon@gmail.com')"
+          },
+          "messages": {
+            ".read": true,
+            ".write": true,
+            ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val() || auth != null && auth.token.email == 'treadingnayon@gmail.com')"
+          },
+          "chats": {
+            ".read": true,
+            ".write": true,
+            ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val() || auth != null && auth.token.email == 'treadingnayon@gmail.com')"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "districtVisits": {
+        "$district": {
+          ".read": true,
+          ".write": true,
+          ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val() || auth != null && auth.token.email == 'treadingnayon@gmail.com')"
+        }
+      },
+      "$other": {
+        ".validate": false
+      }
+    }
+  }
+}

@@ -653,14 +653,14 @@ html[data-skin="minimal"][data-theme="light"] .chatbox{background:#fafafa;border
 <!-- GUIDE -->
 <section id="view-guide" class="view">
   <div class="card">
-    <h2 data-i18n="guideTitle">আসল চ্যাট চালু করার গাইড (Firebase)</h2>
-    <p data-i18n="guideDesc">GitHub Pages শুধু ওয়েবসাইট দেখাতে পারে — আসল মানুষের সাথে ম্যাচ করতে ফ্রি Firebase Realtime Database লাগবে। যতক্ষণ সেটা যোগ না হচ্ছে, অ্যাপ ডেমো মোডে চলবে।</p>
+    <h2 data-i18n="guideTitle">আসল চ্যাট চালু আছে (Firebase)</h2>
+    <p data-i18n="guideDesc">Firebase প্রজেক্ট যোগ করা হয়েছে — আসল মানুষের সাথে ম্যাচ, লাইভ অনলাইন সংখ্যা আর গ্রুপ আড্ডা এখন লাইভ। মালিকের জন্য বাকি কাজ: Firebase Console-এ Database Rules Publish করা আর admin login তৈরি করা।</p>
     <ul>
-      <li><span data-i18n="g1">console.firebase.google.com-এ ফ্রি প্রজেক্ট বানাও</span></li>
-      <li><span data-i18n="g2">Realtime Database তৈরি করো (locked mode)</span></li>
-      <li><span data-i18n="g3">Project settings → Web app যোগ করে config কপি করো</span></li>
-      <li><span data-i18n="g4">index.html-এর FIREBASE_CONFIG-এ config বসাও</span></li>
-      <li><span data-i18n="g5">নিচের Rules Database → Rules-এ বসিয়ে Publish করো</span></li>
+      <li><span data-i18n="g1">Firebase Console → Realtime Database → Rules-এ যাও</span></li>
+      <li><span data-i18n="g2">নিচের Rules কপি করে বসিয়ে Publish করো</span></li>
+      <li><span data-i18n="g3">Authentication → Email/Password চালু করো</span></li>
+      <li><span data-i18n="g4">Users → Add user দিয়ে admin email + শক্ত password বানাও</span></li>
+      <li><span data-i18n="g5">সাইটের লিংকের শেষে #admin দিয়ে login করো</span></li>
     </ul>
     <pre id="rulesPre"></pre>
   </div>
@@ -668,7 +668,7 @@ html[data-skin="minimal"][data-theme="light"] .chatbox{background:#fafafa;border
     <h2>🔐 Admin setup (শুধু মালিকের জন্য / owner only)</h2>
     <ul>
       <li>Firebase Console → <b>Authentication → Sign-in method → Email/Password</b> চালু করো, তারপর <b>Users → Add user</b> দিয়ে নিজের admin email + শক্ত password বানাও।</li>
-      <li><code>index.html</code>-এর <code>ADMIN_CONFIG.email</code>-এ সেই email বসাও, আর উপরের Rules-এ <code>PASTE_ADMIN_EMAIL</code> বদলে একই email বসিয়ে Publish করো।</li>
+      <li>Admin email ইতিমধ্যে <code>ADMIN_CONFIG.email</code> আর Rules-এ বসানো আছে — শুধু উপরের Rules Publish করলেই হবে।</li>
       <li>Admin খুলতে: সাইটের লিংকের শেষে <code>#admin</code> যোগ করো (যেমন <code>.../jelaadda/#admin</code>) অথবা লোগোতে লং-প্রেস করো। মেনুতে admin নেই, সাধারণ ব্যবহারকারী খুঁজে পাবে না।</li>
       <li>⚠️ সত্যি কথা: ডেমো মোডের PIN শুধু একটা লক-স্ক্রিন, আসল নিরাপত্তা নয় — ডিফল্ট PIN <code>1234</code> অবশ্যই বদলে নাও (<code>ADMIN_CONFIG.pin</code>)। আসল সুরক্ষা = Firebase Auth + Rules, যাতে stats/reports শুধু admin email-ই পড়তে পারে।</li>
       <li>Admin-এ যা দেখবে: মোট visits, এখন online, waiting, চলমান chat, মোট messages, chats started, reports-এর তালিকা, warnings/blocks-এর সংখ্যা ও block list (unblock বাটনসহ), জেলা/বিভাগ অনুযায়ী সংখ্যা, আজকের peak, শেষ ৭ দিনের chart। শুধু সংখ্যা গোনা হয় — chat-এর লেখা সংরক্ষণ করা হয় না (শুধু report)।</li>
@@ -787,7 +787,7 @@ html[data-skin="minimal"][data-theme="light"] .chatbox{background:#fafafa;border
   Made by <b>Nayon Ahamed</b> (NayonCodeX) •
   <a href="https://github.com/NayonCodeX" target="_blank" rel="noopener">GitHub</a> •
   <a href="https://www.facebook.com/NayonAhamedOfficial" target="_blank" rel="noopener">Facebook</a><br>
-  <span id="versionLabel">🔄 Version v2.1.0</span>
+  <span id="versionLabel">🔄 Version v2.2.0</span>
   <div class="footlinks">
     <button onclick="showView('guide')" data-i18n="navGuide">গাইড</button>
     <button onclick="showView('safety')" data-i18n="navSafety">নিরাপত্তা</button>
@@ -839,40 +839,405 @@ html[data-skin="minimal"][data-theme="light"] .chatbox{background:#fafafa;border
 
 <script>
 "use strict";
-/* ============ FIREBASE CONFIG — Master: paste your free Firebase config here ============
-   Until apiKey/databaseURL are filled, JelaAdda runs in clearly-labelled DEMO mode. */
+/* ============ FIREBASE CONFIG — live project "jelaadda" (asia-southeast1) ============
+   Real matching/counts run through this Realtime Database. Database rules live in
+   firebase-rules.json and must be Published in the Firebase Console (see Guide). */
 const FIREBASE_CONFIG = {
-  apiKey: "PASTE_YOUR_FIREBASE_API_KEY",
-  authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
-  databaseURL: "https://PASTE_YOUR_PROJECT-default-rtdb.firebaseio.com",
-  projectId: "PASTE_YOUR_PROJECT",
-  storageBucket: "PASTE_YOUR_PROJECT.appspot.com",
-  messagingSenderId: "PASTE_YOUR_SENDER_ID",
-  appId: "PASTE_YOUR_APP_ID"
+  apiKey: "AIzaSyAEKnTMFQiylgHjh4tZVWemSPkvhzczdBo",
+  authDomain: "jelaadda.firebaseapp.com",
+  databaseURL: "https://jelaadda-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "jelaadda",
+  storageBucket: "jelaadda.firebasestorage.app",
+  messagingSenderId: "598220855097",
+  appId: "1:598220855097:web:f01a277de36248600b3ae8"
 };
 const FIREBASE_READY = !FIREBASE_CONFIG.apiKey.startsWith("PASTE_") && !FIREBASE_CONFIG.databaseURL.includes("PASTE_");
-/* ============ ADMIN CONFIG — Master: set your admin email + change the demo PIN ============
+/* ============ ADMIN CONFIG — live Auth is primary; demo PIN is only a fallback ============
    Live admin login uses Firebase Auth email/password; stats/reports are readable only by
-   ADMIN_CONFIG.email via the rules below (replace PASTE_ADMIN_EMAIL there with the same email).
-   The demo PIN is ONLY a lock screen, not real security — change it from the default. */
+   ADMIN_CONFIG.email via firebase-rules.json. The PIN only gates the offline demo lock
+   screen and is NOT real security — change it from the default. */
 const ADMIN_CONFIG = {
-  email: "PASTE_ADMIN_EMAIL",
+  email: "treadingnayon@gmail.com",
   pin: "1234" /* CHANGE THIS default demo PIN */
 };
-const ADMIN_RULE = "auth != null && auth.token.email == 'PASTE_ADMIN_EMAIL'";
+const ADMIN_RULE = "auth != null && auth.token.email == 'treadingnayon@gmail.com'";
 const DB_RULES = {
-  rules: {
-    waiting: { ".read": true, ".write": true },
-    rooms:   { ".read": true, ".write": true },
-    presence:{ ".read": true, ".write": true },
-    reports: { ".read": ADMIN_RULE, ".write": true },
-    blocklist: { ".read": true, ".write": true },
-    reportCounts: { ".read": true, ".write": true },
-    groupRooms: { ".read": true, ".write": true },
-    reconnect:  { ".read": true, ".write": true },
-    badgeCounters: { ".read": true, ".write": true },
-    stats:   { ".read": ADMIN_RULE, ".write": true,
-               peak: { ".read": true } }
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "presence": {
+      ".read": true,
+      ".write": true,
+      "$uid": {
+        "district": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "waiting": {
+      ".read": true,
+      ".write": true,
+      "$uid": {
+        "district": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "interests": {
+          ".validate": "newData.hasChildren()"
+        },
+        "mood": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4"
+        },
+        "moodPref": {
+          ".validate": "newData.isBoolean()"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "nationwide": {
+          ".validate": "newData.isBoolean()"
+        },
+        "roomId": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "rooms": {
+      ".read": true,
+      ".write": true,
+      "$roomId": {
+        "a": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "b": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "districtA": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "districtB": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "moodA": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4"
+        },
+        "moodB": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4"
+        },
+        "interestsA": {
+          ".validate": "newData.hasChildren()"
+        },
+        "interestsB": {
+          ".validate": "newData.hasChildren()"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "left": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "typing": {
+          "$uid": {
+            ".validate": "newData.isBoolean()"
+          }
+        },
+        "reactions": {
+          "$mid": {
+            "$uid": {
+              ".validate": "newData.isString() && newData.val().length <= 16"
+            }
+          }
+        },
+        "messages": {
+          "$mid": {
+            "from": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length <= 2000"
+            },
+            "kind": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "count": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "district": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "at": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "groupRooms": {
+      ".read": true,
+      ".write": true,
+      "$district": {
+        "members": {
+          "$uid": {
+            "district": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "at": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "messages": {
+          "$mid": {
+            "from": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length <= 2000"
+            },
+            "kind": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "count": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "district": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "at": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "reconnect": {
+      ".read": true,
+      ".write": true,
+      "$code": {
+        "a": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "b": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "district": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "districtB": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "roomId": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "reports": {
+      ".read": "auth != null && auth.token.email == 'treadingnayon@gmail.com'",
+      "$id": {
+        ".write": "!data.exists() || auth != null && auth.token.email == 'treadingnayon@gmail.com'",
+        "reason": {
+          ".validate": "newData.isString() && (newData.val() == 'abuse' || newData.val() == 'sexual' || newData.val() == 'scam' || newData.val() == 'spam' || newData.val() == 'other')"
+        },
+        "at": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "myDistrict": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "partnerDistrict": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "mode": {
+          ".validate": "newData.isString() && newData.val().length <= 10"
+        },
+        "context": {
+          ".validate": "newData.isString() && newData.val().length <= 10"
+        },
+        "reporterUid": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "reportedUid": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "reportCounts": {
+      "$target": {
+        ".read": true,
+        ".write": true,
+        "reporters": {
+          "$uid": {
+            ".validate": "newData.isBoolean()"
+          }
+        },
+        "count": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "updated": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "blocklist": {
+      ".read": "auth != null && auth.token.email == 'treadingnayon@gmail.com'",
+      "$id": {
+        ".read": true,
+        ".write": "newData.exists() || auth != null && auth.token.email == 'treadingnayon@gmail.com'",
+        "until": {
+          ".validate": "newData.isNumber()"
+        },
+        "reason": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "blocks": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "reports": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "badgeCounters": {
+      ".read": "auth != null && auth.token.email == 'treadingnayon@gmail.com'",
+      "$id": {
+        ".write": true,
+        "level": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "points": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "cleanStreak": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "totalClean": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "reactionsReceived": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "icebreakers": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "warningsTotal": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "updated": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "stats": {
+      ".read": "auth != null && auth.token.email == 'treadingnayon@gmail.com'",
+      "visits": {
+        ".read": true,
+        ".write": true,
+        ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val() || auth != null && auth.token.email == 'treadingnayon@gmail.com')"
+      },
+      "messages": {
+        ".read": true,
+        ".write": true,
+        ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val() || auth != null && auth.token.email == 'treadingnayon@gmail.com')"
+      },
+      "chatsStarted": {
+        ".read": true,
+        ".write": true,
+        ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val() || auth != null && auth.token.email == 'treadingnayon@gmail.com')"
+      },
+      "warnings": {
+        ".read": true,
+        ".write": true,
+        ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val() || auth != null && auth.token.email == 'treadingnayon@gmail.com')"
+      },
+      "blocks": {
+        ".read": true,
+        ".write": true,
+        ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val() || auth != null && auth.token.email == 'treadingnayon@gmail.com')"
+      },
+      "peak": {
+        "$date": {
+          ".read": true,
+          ".write": true,
+          ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val() || auth != null && auth.token.email == 'treadingnayon@gmail.com')"
+        }
+      },
+      "daily": {
+        "$date": {
+          "visits": {
+            ".read": true,
+            ".write": true,
+            ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val() || auth != null && auth.token.email == 'treadingnayon@gmail.com')"
+          },
+          "messages": {
+            ".read": true,
+            ".write": true,
+            ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val() || auth != null && auth.token.email == 'treadingnayon@gmail.com')"
+          },
+          "chats": {
+            ".read": true,
+            ".write": true,
+            ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val() || auth != null && auth.token.email == 'treadingnayon@gmail.com')"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "districtVisits": {
+        "$district": {
+          ".read": true,
+          ".write": true,
+          ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val() || auth != null && auth.token.email == 'treadingnayon@gmail.com')"
+        }
+      },
+      "$other": {
+        ".validate": false
+      }
+    }
   }
 };
 
@@ -935,8 +1300,8 @@ function computeMatchPct(mine, theirs){
 }
 
 const I18N = {
-bn:{tagline:"নিজের জেলার মানুষের সাথে অ্যানোনিমাস আড্ডা",homeTitle:"কার সাথে আড্ডা দেবে?",homeDesc:"নিজের জেলা বেছে নাও — সেই জেলার অজানা একজনের সাথে টেক্সট চ্যাট হবে। সাইনআপ নেই, নাম নেই, চ্যাট ছাড়লেই মুছে যাবে। নিজের জেলায় ৩০ সেকেন্ডে কেউ না পেলে সারা দেশ থেকে ম্যাচ হবে।",yourDistrict:"তোমার জেলা",searchDistrict:"জেলা খুঁজো… যেমন: ঢাকা / Dhaka",interests:"আগ্রহ (ঐচ্ছিক)",start:"🚀 Get Start — আড্ডা শুরু",rulesLine:"শুরু করলেই নিয়ম মেনে নিচ্ছো — হয়রানি করলে সতর্কবার্তা, ৩ বার হলে ব্লক। নাম/নম্বর/OTP কাউকে দিও না।",geoBtn:"📍 আমার জেলা খুঁজো",geoPrivacy:"লোকেশন শুধু তোমার জেলা বের করতে ব্যবহার হয় — সঠিক অবস্থান কোথাও পাঠানো বা রাখা হয় না।",howTitle:"কীভাবে কাজ করে",how1:"জেলা বেছে \"আড্ডা শুরু করো\" চাপো",how2:"একই জেলার অপেক্ষমাণ আরেকজনের সাথে ম্যাচ হবে",how3:"৩০ সেকেন্ডে নিজের জেলায় কেউ না পেলে সারা দেশ থেকে ম্যাচ",how4:"\"পরের জন\" চাপলে নতুন মানুষ, \"শেষ\" চাপলে চ্যাট মুছে যাবে",cancel:"বাতিল করো",typeMsg:"মেসেজ লিখো…",next:"পরের জন ⏭",report:"রিপোর্ট ⚠",end:"শেষ ✕",guideTitle:"আসল চ্যাট চালু করার গাইড (Firebase)",guideDesc:"GitHub Pages শুধু ওয়েবসাইট দেখাতে পারে — আসল মানুষের সাথে ম্যাচ করতে ফ্রি Firebase Realtime Database লাগবে। যতক্ষণ সেটা যোগ না হচ্ছে, অ্যাপ ডেমো মোডে চলবে।",g1:"console.firebase.google.com-এ ফ্রি প্রজেক্ট বানাও",g2:"Realtime Database তৈরি করো (locked mode)",g3:"Project settings → Web app যোগ করে config কপি করো",g4:"index.html-এর FIREBASE_CONFIG-এ config বসাও",g5:"নিচের Rules Database → Rules-এ বসিয়ে Publish করো",safetyTitle:"নিরাপত্তা ও নিয়ম",s1:"বয়স ১৮+ না হলে ব্যবহার করো না",s2:"নিজের আসল নাম, ফোন নম্বর, ঠিকানা, ছবি, OTP বা পাসওয়ার্ড কাউকে দিও না",s3:"টাকা চাইলে বা লিংক পাঠালে সাবধান — প্রতারণা হতে পারে",s4:"খারাপ ব্যবহার হলে রিপোর্ট করে \"পরের জন\" চাপো",s5:"গালি/অশ্লীল কথা ফিল্টার করা হয়, বারবার করলে ব্লক হতে পারো",s6:"⚠️ হয়রানি করলে সতর্কবার্তা আসবে — ৩ বার সতর্ক হলে চ্যাট বন্ধ ও ১ ঘণ্টা ব্লক, আবার হলে ২৪ ঘণ্টা ব্লক। ৩ জন আলাদা মানুষ রিপোর্ট করলেও ব্লক হতে পারে।",privacyTitle:"প্রাইভেসি ও শর্ত",privacyDesc:"কোনো অ্যাকাউন্ট নেই, নাম/নম্বর/ইমেইল নেওয়া হয় না। চ্যাট শেষ করলে কথোপকথন মুছে যায়, হিস্ট্রি রাখা হয় না। রিপোর্ট করা হলে শুধু রিপোর্টের তথ্য (কারণ ও সময়) নিরাপত্তা যাচাইয়ের জন্য রাখা হয়। এই সেবা যেমন আছে তেমনই দেওয়া হয়; অন্যের আচরণের দায় ব্যবহারকারীর নিজের। বাংলাদেশের আইন অনুযায়ী অবৈধ কিছু করা যাবে না। জরুরি প্রয়োজনে ৯৯৯-এ কল করো।",aboutDesc:"বাংলাদেশের ৬৪ জেলার মানুষের জন্য অ্যানোনিমাস জেলা-ভিত্তিক আড্ডা।",developer:"ডেভেলপার",brand:"ব্র্যান্ড",navHome:"হোম",navGuide:"গাইড",navSafety:"নিরাপত্তা",navAbout:"সম্পর্কে",ageTitle:"বয়স যাচাই 🔞",ageDesc:"JelaAdda শুধু ১৮ বছর বা তার বেশি বয়সীদের জন্য। অজানা মানুষের সাথে চ্যাটে নিজের ব্যক্তিগত তথ্য দিও না।",ageCheck:"আমার বয়স ১৮+ এবং আমি নিয়ম মেনে চলবো",ageGo:"এগিয়ে যাও",reportTitle:"রিপোর্ট করো ⚠",reportDesc:"কেন রিপোর্ট করছো বেছে নাও। রিপোর্ট পাঠালে এই চ্যাট শেষ হয়ে যাবে।",reportReason:"কারণ",rAbuse:"গালি / হয়রানি",rSexual:"অশ্লীল আচরণ",rScam:"প্রতারণা / টাকা চাওয়া",rSpam:"স্প্যাম / লিংক",rOther:"অন্যান্য",reportSend:"রিপোর্ট পাঠাও",mood:"আজকের মুড 😊",moodPref:"একই মুডের মানুষকে আগে ম্যাচ করো",boardTitle:"🏆 জেলা অ্যাক্টিভিটি বোর্ড",statOnline:"🟢 এখন অনলাইন",statWaiting:"⏳ অপেক্ষমাণ",statChats:"💬 চলমান চ্যাট",statPeak:"📈 আজকের সর্বোচ্চ",boardSearch:"জেলার লাইভ সংখ্যা খুঁজো…",divisionTitle:"🗺️ বিভাগ অনুযায়ী অনলাইন",icebreaker:"🎲 আইসব্রেকার প্রশ্ন",chip64:"📍 ৬৪ জেলা",chipNoSignup:"🔒 সাইনআপ নেই",chipGroup:"👥 গ্রুপ আড্ডা",chipFav:"⭐ ফেভারিট",chipBadge:"🏅 ব্যাজ",moreOptions:"🎯 আগ্রহ ও মুড (ঐচ্ছিক)",groupTitle:"জেলার গ্রুপ আড্ডা",groupDesc:"নিজের জেলার সবার সাথে একসাথে আড্ডা",favTitle:"⭐ ফেভারিট মানুষ",favDesc:"কোড দিয়ে আবার সেই মানুষটার সাথে আড্ডা",boardMore:"📍 জেলা ও বিভাগের লাইভ সংখ্যা",leaveGroup:"গ্রুপ ছাড়ো ✕",badgeTitle:"🏅 আমার ব্যাজ ও লেভেল",badgeNote:"ভদ্রভাবে আড্ডা দিলে লেভেল বাড়ে, সতর্কবার্তা পেলে কমে। হিসাব তোমার ফোনেই থাকে।",favHow:"চ্যাটের সময় দুজনেই একই রিকানেক্ট কোড দেখতে পাও। কোডটা রেখে দিলে পরে দুজনে কোড বসিয়ে আবার আড্ডা দিতে পারবে।",reconnectLabel:"রিকানেক্ট কোড বসাও",reconnectGo:"আবার আড্ডা",backHome:"← হোম",saveFav:"⭐ ফেভারিটে রাখো",endTitle:"আড্ডা শেষ 👋",endDesc:"মানুষটা ভালো লেগেছে? ফেভারিটে রেখে দাও — পরে রিকানেক্ট কোড দিয়ে আবার আড্ডা দিতে পারবে। কোডটা অপর পাশের জনও দেখেছে।",favNickname:"ডাকনাম (শুধু তোমার ফোনে থাকবে)",anonLine:"🔒 সম্পূর্ণ অ্যানোনিমাস চ্যাট — নাম/নম্বর লাগবে না, চ্যাট শেষ হলেই মুছে যায়। হয়রানি করলে সতর্কবার্তা ও ব্লক, রিপোর্ট বাটন আছে।"},
-en:{tagline:"Anonymous chat with people from your district",homeTitle:"Who will you chat with?",homeDesc:"Pick your district — you'll text-chat with a stranger from that district. No signup, no name, chat deleted when you leave. If nobody from your district is found in 30 seconds, you match nationwide.",yourDistrict:"Your district",searchDistrict:"Search district… e.g. Dhaka / ঢাকা",interests:"Interests (optional)",start:"🚀 Get Start",rulesLine:"By starting you accept the rules — harassment gets a warning, 3 warnings = block. Never share your name, number or OTP.",geoBtn:"📍 Find my district",geoPrivacy:"Location is only used to find your district — your exact position is never sent or stored.",howTitle:"How it works",how1:"Pick a district and tap \"Start chatting\"",how2:"You match with someone waiting from the same district",how3:"No one from your district in 30 seconds? Nationwide match",how4:"\"Next\" for a new person, \"End\" deletes the chat",cancel:"Cancel",typeMsg:"Type a message…",next:"Next ⏭",report:"Report ⚠",end:"End ✕",guideTitle:"Enable real chat (Firebase guide)",guideDesc:"GitHub Pages can only serve the website — matching real people needs a free Firebase Realtime Database. Until it is connected, the app runs in demo mode.",g1:"Create a free project at console.firebase.google.com",g2:"Create a Realtime Database (locked mode)",g3:"Project settings → add a Web app and copy the config",g4:"Paste the config into FIREBASE_CONFIG in index.html",g5:"Paste the rules below into Database → Rules and Publish",safetyTitle:"Safety & rules",s1:"Do not use if you are under 18",s2:"Never share your real name, phone number, address, photos, OTP or password",s3:"Be careful if someone asks for money or sends links — it may be a scam",s4:"If someone misbehaves, report and tap \"Next\"",s5:"Abusive language is filtered; repeat offenders may be blocked",s6:"⚠️ Harassment triggers a warning — 3 warnings end the chat and block matching for 1 hour (repeat: 24 hours). Reports from 3 different partners can also block you.",privacyTitle:"Privacy & terms",privacyDesc:"No accounts; no name, number or email is collected. Chats are deleted when they end and no history is kept. If you report someone, only the report details (reason and time) are kept for safety review. The service is provided as-is; users are responsible for their own behaviour. Nothing illegal under Bangladeshi law. In an emergency call 999.",aboutDesc:"Anonymous district-based chat for people across all 64 districts of Bangladesh.",developer:"Developer",brand:"Brand",navHome:"Home",navGuide:"Guide",navSafety:"Safety",navAbout:"About",ageTitle:"Age check 🔞",ageDesc:"JelaAdda is only for people aged 18 or older. Never share personal information with strangers.",ageCheck:"I am 18+ and I will follow the rules",ageGo:"Continue",reportTitle:"Report ⚠",reportDesc:"Choose why you are reporting. Sending a report ends this chat.",reportReason:"Reason",rAbuse:"Abuse / harassment",rSexual:"Sexual behaviour",rScam:"Scam / asking for money",rSpam:"Spam / links",rOther:"Other",reportSend:"Send report",mood:"Today's mood 😊",moodPref:"Prefer matching same mood first",boardTitle:"🏆 District activity board",statOnline:"🟢 Online now",statWaiting:"⏳ Waiting",statChats:"💬 Active chats",statPeak:"📈 Today's peak",boardSearch:"Search a district's live count…",divisionTitle:"🗺️ Online by division",icebreaker:"🎲 Icebreaker question",chip64:"📍 64 districts",chipNoSignup:"🔒 No signup",chipGroup:"👥 Group adda",chipFav:"⭐ Favourites",chipBadge:"🏅 Badges",moreOptions:"🎯 Interests & mood (optional)",groupTitle:"District group adda",groupDesc:"Chat together with everyone from your district",favTitle:"⭐ Favourite people",favDesc:"Reconnect with that person using a code",boardMore:"📍 Live district & division counts",leaveGroup:"Leave group ✕",badgeTitle:"🏅 My badges & level",badgeNote:"Polite chatting raises your level; warnings lower it. Counters stay on your phone.",favHow:"During a chat both of you see the same reconnect code. Keep it, and later both enter the code to chat again.",reconnectLabel:"Enter reconnect code",reconnectGo:"Reconnect",backHome:"← Home",saveFav:"⭐ Save favourite",endTitle:"Chat ended 👋",endDesc:"Liked this person? Save them as a favourite — later you can chat again with the reconnect code. Your partner saw the same code.",favNickname:"Nickname (stays only on your phone)",anonLine:"🔒 Fully anonymous chat — no name or number needed, chats are deleted when they end. Harassment gets warnings and a block; there is a report button."}
+bn:{tagline:"নিজের জেলার মানুষের সাথে অ্যানোনিমাস আড্ডা",homeTitle:"কার সাথে আড্ডা দেবে?",homeDesc:"নিজের জেলা বেছে নাও — সেই জেলার অজানা একজনের সাথে টেক্সট চ্যাট হবে। সাইনআপ নেই, নাম নেই, চ্যাট ছাড়লেই মুছে যাবে। নিজের জেলায় ৩০ সেকেন্ডে কেউ না পেলে সারা দেশ থেকে ম্যাচ হবে।",yourDistrict:"তোমার জেলা",searchDistrict:"জেলা খুঁজো… যেমন: ঢাকা / Dhaka",interests:"আগ্রহ (ঐচ্ছিক)",start:"🚀 Get Start — আড্ডা শুরু",rulesLine:"শুরু করলেই নিয়ম মেনে নিচ্ছো — হয়রানি করলে সতর্কবার্তা, ৩ বার হলে ব্লক। নাম/নম্বর/OTP কাউকে দিও না।",geoBtn:"📍 আমার জেলা খুঁজো",geoPrivacy:"লোকেশন শুধু তোমার জেলা বের করতে ব্যবহার হয় — সঠিক অবস্থান কোথাও পাঠানো বা রাখা হয় না।",howTitle:"কীভাবে কাজ করে",how1:"জেলা বেছে \"আড্ডা শুরু করো\" চাপো",how2:"একই জেলার অপেক্ষমাণ আরেকজনের সাথে ম্যাচ হবে",how3:"৩০ সেকেন্ডে নিজের জেলায় কেউ না পেলে সারা দেশ থেকে ম্যাচ",how4:"\"পরের জন\" চাপলে নতুন মানুষ, \"শেষ\" চাপলে চ্যাট মুছে যাবে",cancel:"বাতিল করো",typeMsg:"মেসেজ লিখো…",next:"পরের জন ⏭",report:"রিপোর্ট ⚠",end:"শেষ ✕",guideTitle:"আসল চ্যাট চালু আছে (Firebase)",guideDesc:"Firebase প্রজেক্ট যোগ করা হয়েছে — আসল মানুষের সাথে ম্যাচ, লাইভ অনলাইন সংখ্যা আর গ্রুপ আড্ডা এখন লাইভ। মালিকের জন্য বাকি কাজ: Firebase Console-এ Database Rules Publish করা আর admin login তৈরি করা।",g1:"Firebase Console → Realtime Database → Rules-এ যাও",g2:"নিচের Rules কপি করে বসিয়ে Publish করো",g3:"Authentication → Email/Password চালু করো",g4:"Users → Add user দিয়ে admin email + শক্ত password বানাও",g5:"সাইটের লিংকের শেষে #admin দিয়ে login করো",safetyTitle:"নিরাপত্তা ও নিয়ম",s1:"বয়স ১৮+ না হলে ব্যবহার করো না",s2:"নিজের আসল নাম, ফোন নম্বর, ঠিকানা, ছবি, OTP বা পাসওয়ার্ড কাউকে দিও না",s3:"টাকা চাইলে বা লিংক পাঠালে সাবধান — প্রতারণা হতে পারে",s4:"খারাপ ব্যবহার হলে রিপোর্ট করে \"পরের জন\" চাপো",s5:"গালি/অশ্লীল কথা ফিল্টার করা হয়, বারবার করলে ব্লক হতে পারো",s6:"⚠️ হয়রানি করলে সতর্কবার্তা আসবে — ৩ বার সতর্ক হলে চ্যাট বন্ধ ও ১ ঘণ্টা ব্লক, আবার হলে ২৪ ঘণ্টা ব্লক। ৩ জন আলাদা মানুষ রিপোর্ট করলেও ব্লক হতে পারে।",privacyTitle:"প্রাইভেসি ও শর্ত",privacyDesc:"কোনো অ্যাকাউন্ট নেই, নাম/নম্বর/ইমেইল নেওয়া হয় না। চ্যাট শেষ করলে কথোপকথন মুছে যায়, হিস্ট্রি রাখা হয় না। রিপোর্ট করা হলে শুধু রিপোর্টের তথ্য (কারণ ও সময়) নিরাপত্তা যাচাইয়ের জন্য রাখা হয়। এই সেবা যেমন আছে তেমনই দেওয়া হয়; অন্যের আচরণের দায় ব্যবহারকারীর নিজের। বাংলাদেশের আইন অনুযায়ী অবৈধ কিছু করা যাবে না। জরুরি প্রয়োজনে ৯৯৯-এ কল করো।",aboutDesc:"বাংলাদেশের ৬৪ জেলার মানুষের জন্য অ্যানোনিমাস জেলা-ভিত্তিক আড্ডা।",developer:"ডেভেলপার",brand:"ব্র্যান্ড",navHome:"হোম",navGuide:"গাইড",navSafety:"নিরাপত্তা",navAbout:"সম্পর্কে",ageTitle:"বয়স যাচাই 🔞",ageDesc:"JelaAdda শুধু ১৮ বছর বা তার বেশি বয়সীদের জন্য। অজানা মানুষের সাথে চ্যাটে নিজের ব্যক্তিগত তথ্য দিও না।",ageCheck:"আমার বয়স ১৮+ এবং আমি নিয়ম মেনে চলবো",ageGo:"এগিয়ে যাও",reportTitle:"রিপোর্ট করো ⚠",reportDesc:"কেন রিপোর্ট করছো বেছে নাও। রিপোর্ট পাঠালে এই চ্যাট শেষ হয়ে যাবে।",reportReason:"কারণ",rAbuse:"গালি / হয়রানি",rSexual:"অশ্লীল আচরণ",rScam:"প্রতারণা / টাকা চাওয়া",rSpam:"স্প্যাম / লিংক",rOther:"অন্যান্য",reportSend:"রিপোর্ট পাঠাও",mood:"আজকের মুড 😊",moodPref:"একই মুডের মানুষকে আগে ম্যাচ করো",boardTitle:"🏆 জেলা অ্যাক্টিভিটি বোর্ড",statOnline:"🟢 এখন অনলাইন",statWaiting:"⏳ অপেক্ষমাণ",statChats:"💬 চলমান চ্যাট",statPeak:"📈 আজকের সর্বোচ্চ",boardSearch:"জেলার লাইভ সংখ্যা খুঁজো…",divisionTitle:"🗺️ বিভাগ অনুযায়ী অনলাইন",icebreaker:"🎲 আইসব্রেকার প্রশ্ন",chip64:"📍 ৬৪ জেলা",chipNoSignup:"🔒 সাইনআপ নেই",chipGroup:"👥 গ্রুপ আড্ডা",chipFav:"⭐ ফেভারিট",chipBadge:"🏅 ব্যাজ",moreOptions:"🎯 আগ্রহ ও মুড (ঐচ্ছিক)",groupTitle:"জেলার গ্রুপ আড্ডা",groupDesc:"নিজের জেলার সবার সাথে একসাথে আড্ডা",favTitle:"⭐ ফেভারিট মানুষ",favDesc:"কোড দিয়ে আবার সেই মানুষটার সাথে আড্ডা",boardMore:"📍 জেলা ও বিভাগের লাইভ সংখ্যা",leaveGroup:"গ্রুপ ছাড়ো ✕",badgeTitle:"🏅 আমার ব্যাজ ও লেভেল",badgeNote:"ভদ্রভাবে আড্ডা দিলে লেভেল বাড়ে, সতর্কবার্তা পেলে কমে। হিসাব তোমার ফোনেই থাকে।",favHow:"চ্যাটের সময় দুজনেই একই রিকানেক্ট কোড দেখতে পাও। কোডটা রেখে দিলে পরে দুজনে কোড বসিয়ে আবার আড্ডা দিতে পারবে।",reconnectLabel:"রিকানেক্ট কোড বসাও",reconnectGo:"আবার আড্ডা",backHome:"← হোম",saveFav:"⭐ ফেভারিটে রাখো",endTitle:"আড্ডা শেষ 👋",endDesc:"মানুষটা ভালো লেগেছে? ফেভারিটে রেখে দাও — পরে রিকানেক্ট কোড দিয়ে আবার আড্ডা দিতে পারবে। কোডটা অপর পাশের জনও দেখেছে।",favNickname:"ডাকনাম (শুধু তোমার ফোনে থাকবে)",anonLine:"🔒 সম্পূর্ণ অ্যানোনিমাস চ্যাট — নাম/নম্বর লাগবে না, চ্যাট শেষ হলেই মুছে যায়। হয়রানি করলে সতর্কবার্তা ও ব্লক, রিপোর্ট বাটন আছে।"},
+en:{tagline:"Anonymous chat with people from your district",homeTitle:"Who will you chat with?",homeDesc:"Pick your district — you'll text-chat with a stranger from that district. No signup, no name, chat deleted when you leave. If nobody from your district is found in 30 seconds, you match nationwide.",yourDistrict:"Your district",searchDistrict:"Search district… e.g. Dhaka / ঢাকা",interests:"Interests (optional)",start:"🚀 Get Start",rulesLine:"By starting you accept the rules — harassment gets a warning, 3 warnings = block. Never share your name, number or OTP.",geoBtn:"📍 Find my district",geoPrivacy:"Location is only used to find your district — your exact position is never sent or stored.",howTitle:"How it works",how1:"Pick a district and tap \"Start chatting\"",how2:"You match with someone waiting from the same district",how3:"No one from your district in 30 seconds? Nationwide match",how4:"\"Next\" for a new person, \"End\" deletes the chat",cancel:"Cancel",typeMsg:"Type a message…",next:"Next ⏭",report:"Report ⚠",end:"End ✕",guideTitle:"Real chat is live (Firebase)",guideDesc:"The Firebase project is connected — real matching, live online counts and group adda are live. Owner steps left: Publish the Database Rules in the Firebase Console and create the admin login.",g1:"Firebase Console → Realtime Database → Rules",g2:"Paste the rules below and Publish",g3:"Authentication → enable Email/Password",g4:"Users → Add user with the admin email + a strong password",g5:"Open the site with #admin at the end and log in",safetyTitle:"Safety & rules",s1:"Do not use if you are under 18",s2:"Never share your real name, phone number, address, photos, OTP or password",s3:"Be careful if someone asks for money or sends links — it may be a scam",s4:"If someone misbehaves, report and tap \"Next\"",s5:"Abusive language is filtered; repeat offenders may be blocked",s6:"⚠️ Harassment triggers a warning — 3 warnings end the chat and block matching for 1 hour (repeat: 24 hours). Reports from 3 different partners can also block you.",privacyTitle:"Privacy & terms",privacyDesc:"No accounts; no name, number or email is collected. Chats are deleted when they end and no history is kept. If you report someone, only the report details (reason and time) are kept for safety review. The service is provided as-is; users are responsible for their own behaviour. Nothing illegal under Bangladeshi law. In an emergency call 999.",aboutDesc:"Anonymous district-based chat for people across all 64 districts of Bangladesh.",developer:"Developer",brand:"Brand",navHome:"Home",navGuide:"Guide",navSafety:"Safety",navAbout:"About",ageTitle:"Age check 🔞",ageDesc:"JelaAdda is only for people aged 18 or older. Never share personal information with strangers.",ageCheck:"I am 18+ and I will follow the rules",ageGo:"Continue",reportTitle:"Report ⚠",reportDesc:"Choose why you are reporting. Sending a report ends this chat.",reportReason:"Reason",rAbuse:"Abuse / harassment",rSexual:"Sexual behaviour",rScam:"Scam / asking for money",rSpam:"Spam / links",rOther:"Other",reportSend:"Send report",mood:"Today's mood 😊",moodPref:"Prefer matching same mood first",boardTitle:"🏆 District activity board",statOnline:"🟢 Online now",statWaiting:"⏳ Waiting",statChats:"💬 Active chats",statPeak:"📈 Today's peak",boardSearch:"Search a district's live count…",divisionTitle:"🗺️ Online by division",icebreaker:"🎲 Icebreaker question",chip64:"📍 64 districts",chipNoSignup:"🔒 No signup",chipGroup:"👥 Group adda",chipFav:"⭐ Favourites",chipBadge:"🏅 Badges",moreOptions:"🎯 Interests & mood (optional)",groupTitle:"District group adda",groupDesc:"Chat together with everyone from your district",favTitle:"⭐ Favourite people",favDesc:"Reconnect with that person using a code",boardMore:"📍 Live district & division counts",leaveGroup:"Leave group ✕",badgeTitle:"🏅 My badges & level",badgeNote:"Polite chatting raises your level; warnings lower it. Counters stay on your phone.",favHow:"During a chat both of you see the same reconnect code. Keep it, and later both enter the code to chat again.",reconnectLabel:"Enter reconnect code",reconnectGo:"Reconnect",backHome:"← Home",saveFav:"⭐ Save favourite",endTitle:"Chat ended 👋",endDesc:"Liked this person? Save them as a favourite — later you can chat again with the reconnect code. Your partner saw the same code.",favNickname:"Nickname (stays only on your phone)",anonLine:"🔒 Fully anonymous chat — no name or number needed, chats are deleted when they end. Harassment gets warnings and a block; there is a report button."}
 };
 let lang = localStorage.getItem("jelaadda-lang") || "bn";
 let selectedDistrict = null, selectedInterests = new Set(), selectedMood = null;
