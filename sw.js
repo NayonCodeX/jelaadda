@@ -1,5 +1,5 @@
 "use strict";
-const CACHE = "jelaadda-v1.6.0";
+const CACHE = "jelaadda-v1.7.0";
 const SHELL = ["./", "index.html", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "robots.txt", "sitemap.xml"];
 
 self.addEventListener("install", (e) => {

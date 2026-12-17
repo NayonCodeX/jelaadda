@@ -8,11 +8,11 @@
 ![Offline](https://img.shields.io/badge/offline-shell-007a3d)
 ![Bangla](https://img.shields.io/badge/language-Bangla%20%2B%20English-ff3d5a)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-v1.6.0-gold)
+![Version](https://img.shields.io/badge/version-v1.7.0-gold)
 
 **🌐 Live Demo:** https://nayoncodex.github.io/jelaadda/
 
-**⬇️ Download:** https://github.com/NayonCodeX/jelaadda/releases/tag/v1.6.0
+**⬇️ Download:** https://github.com/NayonCodeX/jelaadda/releases/tag/v1.7.0
 
 </div>
 
@@ -49,6 +49,12 @@
 - 🟢 **Live online counts** (v1.4.0) — total online now (header pill + stat cards), per-district live board with online + waiting counts, district search, division totals, waiting-now and active-chats counters, today's peak, 🔥 most-active-district badge. **Real Firebase presence/queue/rooms data only** — demo mode shows "—" with a clear label, never invented numbers
 - 🔐 **Hidden admin dashboard** (v1.5.0) — not in any menu; open via `#admin` URL hash or long-press the logo. Live login uses **Firebase Auth** (email/password) and database rules let **only the admin email** read `stats`/`reports`. Shows total visits, online now, waiting, active chats, total messages sent, chats started, reports list, per-district online/visits, division totals, today's peak and a last-7-days visits/messages chart. Counters increment via Firebase transactions (`stats/visits`, `stats/messages`, `stats/chatsStarted`, `stats/daily/{date}`, `stats/districtVisits/{district}`) — **counts only, no chat content is stored** (except reports). Demo mode uses a PIN lock screen (default `1234` — **change it** in `ADMIN_CONFIG.pin`; a client PIN is not real security) and shows "—" instead of fake numbers
 - ⚠️ **Harassment warnings + block** (v1.6.0) — expanded Bangla + English profanity / harassment / threat / sexual-harassment detection (including leetspeak and spaced-letter tricks). A detected message is **not sent**; the sender gets a ⚠️ warning alert (**1/3, 2/3, final warning**) and the partner only sees a warning notice, never the abusive text. **3 warnings = chat ended + matching blocked** (first **1 hour**, repeat **24 hours**), with a blocked screen showing remaining time and appeal info. **Reports from 3 different partners** also create a 24-hour block for admin review. Blocks are stored locally and in the Firebase `blocklist` node when live; the admin dashboard shows warnings/blocks counts and the block list with an **Unblock** button
+- 👥 **District group adda** (v1.7.0) — join your own district's group room and chat together. Live mode uses Firebase `groupRooms/{district}/messages` (+ real member count from `groupRooms/{district}/members`); demo mode is an honest, clearly-labelled simulated group — never fake real users. Same profanity/harassment warnings, block and report work inside the group
+- ⭐ **Favourite person + reconnect code** (v1.7.0) — both sides see the same `JA-XXXXXX` code in the chat header and on the end screen; save the person with a nickname (local list, delete anytime) and later both enter the code to reconnect (Firebase `reconnect/{code}` room when live; demo mode explains honestly)
+- 🌗 **Dark / light theme** (v1.7.0) — one-tap toggle, clean light theme, choice remembered on the phone
+- 🔔 **Match & message notifications** (v1.7.0) — WebAudio chime + vibration on match and new message, settings toggle remembered, optional browser Notification permission button
+- 🏅 **Good-behaviour badges** (v1.7.0) — levels and badges from clean-chat streak, reactions received and icebreakers used; warnings/blocks reduce your level. Honest local counters on your phone (mirrored to Firebase `badgeCounters/{deviceId}` when live)
+- 🎨 **New original logo + clean home** (v1.7.0) — Bangladesh-inspired green rounded square, offset red disc, white chat bubble with two dots (original composition); tidy minimal home with hero, big start button, district picker, compact live stats, group/favourites entry cards and collapsible board/SEO sections
 - 📱 **Installable PWA** — add to home screen, offline shell, self-updating
 - 🔒 **No accounts, no history** — chats are deleted when they end
 
@@ -82,13 +88,16 @@ Real matching uses a free **Firebase Realtime Database**:
     "reports":  { ".read": "auth != null && auth.token.email == 'PASTE_ADMIN_EMAIL'", ".write": true },
     "blocklist": { ".read": true, ".write": true },
     "reportCounts": { ".read": true, ".write": true },
+    "groupRooms": { ".read": true, ".write": true },
+    "reconnect":  { ".read": true, ".write": true },
+    "badgeCounters": { ".read": true, ".write": true },
     "stats":    { ".read": "auth != null && auth.token.email == 'PASTE_ADMIN_EMAIL'", ".write": true,
                   "peak": { ".read": true } }
   }
 }
 ```
 
-> Note: these starter rules let the anonymous queue/rooms work without accounts. `stats` and `reports` are readable **only by the admin email** (replace `PASTE_ADMIN_EMAIL` in the rules and in `ADMIN_CONFIG.email` in `index.html` with your admin email); anyone can increment counters, `stats/peak` stays publicly readable for the live board, and `blocklist`/`reportCounts` are readable/writable so anonymous clients can check their own block and record reports against a partner (starter rules — tighten with Anonymous Auth for a large launch). Warning/block totals are counted in `stats/warnings` and `stats/blocks`. For a large public launch, add Firebase Anonymous Auth and tighten the rules further.
+> Note: these starter rules let the anonymous queue/rooms work without accounts. `stats` and `reports` are readable **only by the admin email** (replace `PASTE_ADMIN_EMAIL` in the rules and in `ADMIN_CONFIG.email` in `index.html` with your admin email); anyone can increment counters, `stats/peak` stays publicly readable for the live board, and `blocklist`/`reportCounts`/`groupRooms`/`reconnect`/`badgeCounters` are readable/writable so anonymous clients can check their own block and record reports against a partner (starter rules — tighten with Anonymous Auth for a large launch). Warning/block totals are counted in `stats/warnings` and `stats/blocks`. For a large public launch, add Firebase Anonymous Auth and tighten the rules further.
 
 ### 🔐 Admin dashboard setup (owner only)
 
@@ -107,6 +116,8 @@ Real matching uses a free **Firebase Realtime Database**:
 - The app claims the oldest waiting partner from the same district (or anyone, after the 30s nationwide fallback) with a transaction so two people can't claim the same partner
 - A chat `rooms/{roomId}` is created; messages and typing state sync in realtime
 - Leaving removes the room — no chat history is kept
+- **Group adda (v1.7.0):** live group messages sync via `groupRooms/{district}/messages` (district name slugified, e.g. `Cox_s_Bazar`); presence in `groupRooms/{district}/members` gives the real member count. Demo group messages are simulated and labelled as such
+- **Reconnect (v1.7.0):** the code is derived from the room id, so both partners see the same `JA-XXXXXX`. Entering the code claims/joins `reconnect/{code}`; the second person creates the room and both join it. Codes expire after 10 minutes of waiting and the node is removed when the reconnected chat ends
 - **Live counts (v1.4.0):** every visitor writes `presence/{uid}` with their chosen district (`onDisconnect` removes it); the app aggregates presence + `waiting` queue + `rooms` client-side for total online, per-district online/waiting, division totals and active chats, and records today's peak in `stats/peak/{date}`. Without Firebase (demo mode) all counters show "—" — counts are never faked
 
 

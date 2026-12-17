@@ -1,1 +1,32 @@
-{"background_color": "#0a0a0a", "description": "Anonymous text chat matched by your Bangladesh district. No signup, chats deleted when you leave.", "display": "standalone", "icons": [{"purpose": "any", "sizes": "192x192", "src": "icon-192.png", "type": "image/png"}, {"purpose": "any", "sizes": "512x512", "src": "icon-512.png", "type": "image/png"}, {"purpose": "any", "sizes": "any", "src": "icon.svg", "type": "image/svg+xml"}], "lang": "bn", "name": "JelaAdda — জেলার আড্ডা", "orientation": "portrait", "scope": ".", "short_name": "JelaAdda", "start_url": ".", "theme_color": "#0a0a0a"}
+{
+  "background_color": "#0a0a0a",
+  "description": "Anonymous text chat matched by your Bangladesh district, with district group adda, favourite reconnect codes and good-behaviour badges. No signup, chats deleted when you leave.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "any",
+      "src": "icon.svg",
+      "type": "image/svg+xml"
+    }
+  ],
+  "lang": "bn",
+  "name": "JelaAdda — জেলার আড্ডা",
+  "orientation": "portrait",
+  "scope": ".",
+  "short_name": "JelaAdda",
+  "start_url": ".",
+  "theme_color": "#006a4e"
+}
