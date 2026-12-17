@@ -8,11 +8,11 @@
 ![Offline](https://img.shields.io/badge/offline-shell-007a3d)
 ![Bangla](https://img.shields.io/badge/language-Bangla%20%2B%20English-ff3d5a)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-v2.2.0-gold)
+![Version](https://img.shields.io/badge/version-v2.3.0-gold)
 
 **🌐 Live Demo:** https://nayoncodex.github.io/jelaadda/
 
-**⬇️ Download:** https://github.com/NayonCodeX/jelaadda/releases/tag/v2.2.0
+**⬇️ Download:** https://github.com/NayonCodeX/jelaadda/releases/tag/v2.3.0
 
 </div>
 
@@ -22,7 +22,7 @@
 
 **JelaAdda** by **Nayon Ahamed (NayonCodeX)** is an anonymous text-chat web app that matches you with a stranger **from your own district** in Bangladesh — all 64 districts, Bangla + English. No signup, no name, no profile: pick your district, start chatting, and the conversation is deleted when you leave. If nobody from your district is found within 30 seconds, matching falls back to nationwide so you never wait forever.
 
-> ✅ **Status (v2.2.0):** the Firebase project (`jelaadda`, Realtime Database in `asia-southeast1`) is connected in `index.html`, so real matching, live online counts, group adda and reconnect run on real data. One owner step remains in the Firebase Console: **Publish the database rules** from [`firebase-rules.json`](firebase-rules.json) (Realtime Database → Rules) and create the admin Auth user — until the rules are published the database stays locked and live features cannot read/write. Numbers are never faked.
+> ✅ **Status (v2.3.0):** the Firebase project (`jelaadda`, Realtime Database in `asia-southeast1`) is connected in `index.html`, so real matching, live online counts, group adda and reconnect run on real data. The database rules from [`firebase-rules.json`](firebase-rules.json) are published in the Firebase Console, so real chat is live; the remaining owner step is creating the admin Auth user for the `#admin` dashboard. Numbers are never faked.
 
 ## ✨ Features
 
@@ -58,6 +58,7 @@
 - 🚀 **Get Start direct chat + auto district** (v2.0.0) — no entry modal, tap Get Start to match instantly; 🌍 Whole Bangladesh option in the top district selector for nationwide matching; 📍 Find my district uses browser location permission to auto-select the nearest of 64 districts (exact position never sent or stored); rules line under the button, harassment warnings/block/report unchanged
 - 🇧🇩 **Bangladesh green-red theme + simple home** (v1.9.0) — top bar with district selector + live district count, minimal hero, one big Start button, group/favourite shortcuts; guide/safety/about moved to tiny footer links, credit at the bottom only
 - 🎨 **3 themes + hero online count** (v2.1.0) — pick 🇧🇩 Bangladesh green-red, 💜 Purple Lady (soft purple/pink) or 🌙 Dark Minimal from the home theme picker; choice is remembered and works with dark/light. The home hero shows a big online-now count with waiting/active-chats underneath — **real Firebase numbers only**, demo mode shows "—" with a clear label. Anonymous-and-safe line on home: no name/number needed, chats deleted when they end, harassment warnings/block and report button
+- 🎨 **Refreshed home + new icons** (v2.3.0) — compact online-count pill, cleaner hero, fresh Bangladesh chat app icon, and clean SVG icons across the home (district, location, group, favourite, theme, notifications)
 - 🔥 **Real Firebase live mode** (v2.2.0) — project `jelaadda` config wired in; queue/rooms/presence/group/reconnect are public with field validation in [`firebase-rules.json`](firebase-rules.json), while `stats`/`reports` are readable **only by the admin email** (Firebase Auth), report records are create-only, blocklist entries are individually checkable but only the admin can list/unblock, and stat counters can only increase. Demo mode now only appears if the config is removed
 - 📱 **Installable PWA** — add to home screen, offline shell, self-updating
 - 🔒 **No accounts, no history** — chats are deleted when they end
