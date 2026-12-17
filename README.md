@@ -8,11 +8,11 @@
 ![Offline](https://img.shields.io/badge/offline-shell-007a3d)
 ![Bangla](https://img.shields.io/badge/language-Bangla%20%2B%20English-ff3d5a)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-v1.8.0-gold)
+![Version](https://img.shields.io/badge/version-v1.9.0-gold)
 
 **🌐 Live Demo:** https://nayoncodex.github.io/jelaadda/
 
-**⬇️ Download:** https://github.com/NayonCodeX/jelaadda/releases/tag/v1.8.0
+**⬇️ Download:** https://github.com/NayonCodeX/jelaadda/releases/tag/v1.9.0
 
 </div>
 
@@ -55,7 +55,7 @@
 - 🔔 **Match & message notifications** (v1.7.0) — WebAudio chime + vibration on match and new message, settings toggle remembered, optional browser Notification permission button
 - 🏅 **Good-behaviour badges** (v1.7.0) — levels and badges from clean-chat streak, reactions received and icebreakers used; warnings/blocks reduce your level. Honest local counters on your phone (mirrored to Firebase `badgeCounters/{deviceId}` when live)
 - 🎨 **New original logo + clean home** (v1.7.0) — Bangladesh-inspired green rounded square, offset red disc, white chat bubble with two dots (original composition); tidy minimal home with hero, big start button, district picker, compact live stats, group/favourites entry cards and collapsible board/SEO sections
-- 🇧🇩 **Bangladesh green-red theme** (v1.8.0) — deep-green flag-inspired home with red disc accent, white typography, red start button, tidy feature cards and compact live stats; accents applied across buttons, chips, chat bubbles and nav, with light theme in green/red on white
+- 🇧🇩 **Bangladesh green-red theme + simple home** (v1.9.0) — top bar with district selector + live district count, minimal hero, one big Start button, group/favourite shortcuts; guide/safety/about moved to tiny footer links, credit at the bottom only
 - 📱 **Installable PWA** — add to home screen, offline shell, self-updating
 - 🔒 **No accounts, no history** — chats are deleted when they end
 

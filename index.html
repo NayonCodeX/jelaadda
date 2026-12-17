@@ -261,7 +261,7 @@ details.incard>summary{cursor:pointer;font-weight:700;color:var(--mut);padding:1
 .gname{font-size:11.5px;font-weight:800;color:var(--grn);margin-bottom:2px}
 .msgwrap.them .gname{align-self:flex-start}
 
-/* v1.8.0 Bangladesh green-red theme (design only) */
+/* v1.9.0 simple home + top district bar */
 :root{--bg:#04150e;--surface:#0a2418;--surface2:#0f3120;--line:#1d4a32;--txt:#ffffff;--mut:#b9d6c4;--grn:#00c853;--grn-d:#ffffff;--red:#f42a41;--bd-green:#006a4e;--bd-red:#f42a41;--navbg:rgba(4,21,14,.94);--hover:#123c27;--softline:#173d29;--placeholder:#7fa78d}
 body{background:radial-gradient(560px 380px at 50% -120px,rgba(244,42,65,.34),transparent 62%),radial-gradient(900px 620px at 50% -200px,rgba(0,168,107,.42),transparent 65%),linear-gradient(180deg,#06301f 0%,#04150e 340px,#03110a 100%);background-attachment:fixed}
 header{padding:34px 8px 20px}
@@ -338,34 +338,57 @@ html[data-theme="light"] .langbtn,html[data-theme="light"] .themebtn{background:
 html[data-theme="light"] .setbtn{background:#e8f6ec;border-color:#bfe3cc;color:#06281a}
 html[data-theme="light"] a{color:#006a4e}
 html[data-theme="light"] footer{color:#5b7a66}
+
+/* v1.9.0 simple home + top district bar */
+body{padding-bottom:24px}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:10px 0;background:rgba(4,21,14,.88);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.10)}
+html[data-theme="light"] .topbar{background:rgba(255,255,255,.9);border-bottom-color:#bfe3cc}
+.topbar .logo{width:38px;height:38px;margin:0;flex:none}
+.topbar .logo:after{width:9px;height:9px;border-width:2px}
+.brand{font-size:19px;font-weight:850;letter-spacing:-.3px;white-space:nowrap}
+.brand span{color:#ff4757}
+.topdist{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+.topdist select{padding:9px 10px;font-size:14px;border-radius:999px;font-weight:700}
+.topcount{flex:none;font-size:12px;font-weight:800;color:#8fffc0;background:rgba(0,200,83,.14);border:1px solid rgba(0,200,83,.45);border-radius:999px;padding:7px 9px;white-space:nowrap}
+html[data-theme="light"] .topcount{color:#006a4e;background:#e2f7e9}
+.topbar .themebtn,.topbar .langbtn{position:static;flex:none;padding:7px 10px}
+.hero{text-align:center;padding:30px 6px 16px}
+.hero h1{font-size:38px}
+.simple-start{padding:20px}
+.footlinks{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:6px}
+.footlinks button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.seo-fold{opacity:.92}
+@media(max-width:430px){.brand{font-size:16px}.topcount{display:none}.hero h1{font-size:34px}.wrap{padding:12px 14px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header>
-  <div class="topbtns">
-    <button class="themebtn" id="themeBtn" onclick="toggleTheme()" aria-label="Theme">🌙</button>
-    <button class="langbtn" id="langBtn" onclick="toggleLang()">EN</button>
-  </div>
+<header class="topbar">
   <div class="logo" id="mainLogo"><svg class="brandlogo" viewBox="0 0 512 512" role="img" aria-label="JelaAdda logo"><defs><linearGradient id="jlg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00a651"/><stop offset="1" stop-color="#006a4e"/></linearGradient></defs><rect x="16" y="16" width="480" height="480" rx="112" fill="url(#jlg)"/><circle cx="362" cy="146" r="80" fill="#f42a41"/><path d="M92 220a52 52 0 0 1 52-52h196a52 52 0 0 1 52 52v86a52 52 0 0 1-52 52H238l-88 82v-82h-6a52 52 0 0 1-52-52z" fill="#ffffff"/><circle cx="192" cy="263" r="25" fill="#006a4e"/><circle cx="292" cy="263" r="25" fill="#006a4e"/></svg></div>
-  <h1>Jela<span>Adda</span></h1>
-  <div class="tag" data-i18n="tagline">নিজের জেলার মানুষের সাথে অ্যানোনিমাস আড্ডা</div>
-  <div class="onlinepill" id="onlinePill"><span class="livedot"></span><span id="onlinePillText">—</span></div>
-  <div class="featurechips">
-    <span data-i18n="chip64">📍 ৬৪ জেলা</span><span data-i18n="chipNoSignup">🔒 সাইনআপ নেই</span><span data-i18n="chipGroup">👥 গ্রুপ আড্ডা</span><span data-i18n="chipFav">⭐ ফেভারিট</span><span data-i18n="chipBadge">🏅 ব্যাজ</span>
+  <div class="brand">Jela<span>Adda</span></div>
+  <div class="topdist">
+    <select id="topDistSelect" aria-label="District"></select>
+    <span class="topcount" id="topDistCount">—</span>
   </div>
+  <button class="themebtn" id="themeBtn" onclick="toggleTheme()" aria-label="Theme">🌙</button>
+  <button class="langbtn" id="langBtn" onclick="toggleLang()">EN</button>
 </header>
 
 <div id="modeBanner" class="demo-banner"></div>
 
 <!-- HOME -->
 <section id="view-home" class="view on">
-  <div class="card">
-    <h2 data-i18n="homeTitle">কার সাথে আড্ডা দেবে?</h2>
-    <p data-i18n="homeDesc">নিজের জেলা বেছে নাও — সেই জেলার অজানা একজনের সাথে টেক্সট চ্যাট হবে। সাইনআপ নেই, নাম নেই, চ্যাট ছাড়লেই মুছে যাবে। নিজের জেলায় ৩০ সেকেন্ডে কেউ না পেলে সারা দেশ থেকে ম্যাচ হবে।</p>
-    <label data-i18n="yourDistrict">তোমার জেলা</label>
-    <input type="text" id="distSearch" data-i18n-ph="searchDistrict" placeholder="জেলা খুঁজো… যেমন: ঢাকা / Dhaka">
+  <div class="hero">
+    <h1>Jela<span>Adda</span></h1>
+    <div class="tag" data-i18n="tagline">নিজের জেলার মানুষের সাথে অ্যানোনিমাস আড্ডা</div>
+    <div class="onlinepill" id="onlinePill"><span class="livedot"></span><span id="onlinePillText">—</span></div>
+  </div>
+  <div class="card simple-start">
+    <h2 class="center" id="homeDistrictTitle">📍 উপরে জেলা বেছে নাও</h2>
+    <div style="display:none">
+    <input type="text" id="distSearch" data-i18n-ph="searchDistrict" placeholder="জেলা খুঁজো…">
     <div class="distlist" id="distList"></div>
+    </div>
     <button class="btn" id="startBtn" onclick="startChat()" disabled data-i18n="start">আড্ডা শুরু করো</button>
     <p class="small" style="margin-top:10px" data-i18n="ageNote">শুধু ১৮+ বয়সীদের জন্য। নিজের নাম, নম্বর, ঠিকানা বা OTP কাউকে দিও না।</p>
     <details class="incard">
@@ -400,8 +423,8 @@ html[data-theme="light"] footer{color:#5b7a66}
     <span class="go">›</span>
   </button>
 
-  <div class="card">
-    <h2 data-i18n="boardTitle">🏆 জেলা অ্যাক্টিভিটি বোর্ড</h2>
+  <details class="fold">
+    <summary data-i18n="boardTitle">🏆 জেলা অ্যাক্টিভিটি বোর্ড</summary>
     <div class="livestats">
       <div class="statcard"><div class="num" id="statOnline">—</div><div class="lbl" data-i18n="statOnline">🟢 এখন অনলাইন</div></div>
       <div class="statcard"><div class="num" id="statWaiting">—</div><div class="lbl" data-i18n="statWaiting">⏳ অপেক্ষমাণ</div></div>
@@ -417,9 +440,9 @@ html[data-theme="light"] footer{color:#5b7a66}
       <div id="divisionBox"></div>
     </details>
     <p class="small" id="boardNote" style="margin-top:8px"></p>
-  </div>
+  </details>
 
-  <details class="fold">
+  <details class="fold seo-fold">
     <summary data-i18n="howTitle">কীভাবে কাজ করে</summary>
     <ul>
       <li data-i18n="how1">জেলা বেছে "আড্ডা শুরু করো" চাপো</li>
@@ -429,7 +452,7 @@ html[data-theme="light"] footer{color:#5b7a66}
     </ul>
   </details>
 
-  <details class="fold">
+  <details class="fold seo-fold">
     <summary>JelaAdda (জেলা আড্ডা) — বাংলাদেশের জেলা-ভিত্তিক অ্যানোনিমাস চ্যাট</summary>
     <article>
     <h2>JelaAdda (জেলা আড্ডা) — বাংলাদেশের জেলা-ভিত্তিক অ্যানোনিমাস চ্যাট</h2>
@@ -670,17 +693,18 @@ html[data-theme="light"] footer{color:#5b7a66}
 </section>
 
 <footer>
-  JelaAdda • Nayon Ahamed (NayonCodeX)<br>
-  <span id="versionLabel">🔄 Version v1.8.0</span>
+  Made by <b>Nayon Ahamed</b> (NayonCodeX) •
+  <a href="https://github.com/NayonCodeX" target="_blank" rel="noopener">GitHub</a> •
+  <a href="https://www.facebook.com/NayonAhamedOfficial" target="_blank" rel="noopener">Facebook</a><br>
+  <span id="versionLabel">🔄 Version v1.9.0</span>
+  <div class="footlinks">
+    <button onclick="showView('guide')" data-i18n="navGuide">গাইড</button>
+    <button onclick="showView('safety')" data-i18n="navSafety">নিরাপত্তা</button>
+    <button onclick="showView('about')" data-i18n="navAbout">সম্পর্কে</button>
+  </div>
 </footer>
 </div>
 
-<nav>
-  <button id="nav-home" class="on" onclick="showView('home')"><span class="ic">🏠</span><span data-i18n="navHome">হোম</span></button>
-  <button id="nav-guide" onclick="showView('guide')"><span class="ic">🧭</span><span data-i18n="navGuide">গাইড</span></button>
-  <button id="nav-safety" onclick="showView('safety')"><span class="ic">🛡️</span><span data-i18n="navSafety">নিরাপত্তা</span></button>
-  <button id="nav-about" onclick="showView('about')"><span class="ic">ℹ️</span><span data-i18n="navAbout">সম্পর্কে</span></button>
-</nav>
 
 <!-- AGE GATE -->
 <div class="modal" id="ageModal">
@@ -819,6 +843,7 @@ function applyLang(){
   document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-ph]").forEach(el=>{ el.placeholder = t(el.dataset.i18nPh); });
   document.getElementById("langBtn").textContent = lang==="bn" ? "EN" : "বাং";
+  renderTopDistricts();
   renderDistricts(document.getElementById("distSearch").value);
   renderInterests(); renderMoods(); renderLive(); renderBanner(); renderBadges(); renderFavourites(); renderNotifySettings(); renderWarnPill();
 }
@@ -830,8 +855,23 @@ function renderBanner(){
 }
 function showView(v){
   ["home","search","chat","guide","safety","about","admin","blocked","group","favourites"].forEach(x=>document.getElementById("view-"+x).classList.toggle("on",x===v));
-  ["home","guide","safety","about"].forEach(x=>document.getElementById("nav-"+x).classList.toggle("on",x===v));
+  ["home","guide","safety","about"].forEach(x=>{ const n=document.getElementById("nav-"+x); if(n) n.classList.toggle("on",x===v); });
   window.scrollTo(0,0);
+}
+function selectDistrict(name){
+  selectedDistrict=name; countDistrictVisit(name);
+  document.getElementById("startBtn").disabled=false;
+  const sel=document.getElementById("topDistSelect"); if(sel) sel.value=name;
+  const ht=document.getElementById("homeDistrictTitle");
+  if(ht) ht.textContent="📍 "+districtName(name);
+  renderDistricts(document.getElementById("distSearch").value);
+  updatePresence(); renderLive();
+}
+function renderTopDistricts(){
+  const sel=document.getElementById("topDistSelect"); if(!sel) return;
+  sel.innerHTML='<option value="">'+(lang==="bn"?"📍 জেলা বেছে নাও":"📍 Choose district")+"</option>"+
+    DISTRICTS.map(d=>'<option value="'+d[0]+'">'+(lang==="bn"?d[1]:d[0])+"</option>").join("");
+  sel.value=selectedDistrict||"";
 }
 function renderDistricts(q){
   q = (q||"").trim().toLowerCase();
@@ -840,7 +880,7 @@ function renderDistricts(q){
     const div=document.createElement("div");
     div.className="distitem"+(selectedDistrict===d[0]?" sel":"");
     div.innerHTML = "<span>"+(lang==="bn"?d[1]:d[0])+"</span><small>"+(lang==="bn"?d[0]:d[1])+" • "+d[2]+"</small>";
-    div.onclick=()=>{ selectedDistrict=d[0]; countDistrictVisit(d[0]); document.getElementById("startBtn").disabled=false; renderDistricts(document.getElementById("distSearch").value); updatePresence(); };
+    div.onclick=()=>selectDistrict(d[0]);
     list.appendChild(div);
   });
   if(!list.children.length) list.innerHTML='<div class="distitem"><span>'+(lang==="bn"?"কোনো জেলা পাওয়া যায়নি":"No district found")+'</span></div>';
@@ -884,7 +924,9 @@ function renderLive(){
   const box=document.getElementById("boardBox"), note=document.getElementById("boardNote"),
         divBox=document.getElementById("divisionBox"), hot=document.getElementById("mostActive");
   if(!box) return;
+  const tc=document.getElementById("topDistCount");
   if(state.mode==="demo"){
+    if(tc) tc.textContent=lang==="bn"?"ডেমো":"Demo";
     if(pill) pill.textContent = lang==="bn" ? "ডেমো মোড — আসল সংখ্যা Firebase যোগ করলে দেখাবে" : "Demo mode — real counts appear once Firebase is connected";
     ids.forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent="—"; });
     hot.innerHTML="";
@@ -896,6 +938,7 @@ function renderLive(){
     return;
   }
   const agg=aggregateLive(liveData.presence,liveData.waiting,liveData.rooms);
+  if(tc) tc.textContent=selectedDistrict?("🟢 "+fmtNum((agg.byDistrict[selectedDistrict]||{}).online||0)):"🟢 "+fmtNum(agg.totalOnline);
   if(pill) pill.textContent = fmtNum(agg.totalOnline)+(lang==="bn"?" জন এখন অনলাইন":" online now");
   document.getElementById("statOnline").textContent=fmtNum(agg.totalOnline);
   document.getElementById("statWaiting").textContent=fmtNum(agg.waitingTotal);
@@ -1982,7 +2025,7 @@ function joinGroupAdda(){
   if(!selectedDistrict){
     alert(lang==="bn"?"আগে নিজের জেলা বেছে নাও, তারপর গ্রুপ আড্ডায় যোগ দাও।":"Pick your district first, then join the group adda.");
     showView("home");
-    document.getElementById("distSearch").focus();
+    document.getElementById("topDistSelect").focus();
     return;
   }
   if(state.mode==="live"){
@@ -2104,6 +2147,7 @@ function confirmAge(){ sessionStorage.setItem("jelaadda-age","1"); document.getE
 
 /* ---- init ---- */
 document.getElementById("distSearch").addEventListener("input",e=>renderDistricts(e.target.value));
+document.getElementById("topDistSelect").addEventListener("change",e=>{ if(e.target.value) selectDistrict(e.target.value); });
 document.getElementById("boardSearch").addEventListener("input",renderLive);
 document.getElementById("rulesPre").textContent = JSON.stringify(DB_RULES,null,2);
 applyTheme(currentTheme());
