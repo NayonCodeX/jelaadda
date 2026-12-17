@@ -8,11 +8,11 @@
 ![Offline](https://img.shields.io/badge/offline-shell-007a3d)
 ![Bangla](https://img.shields.io/badge/language-Bangla%20%2B%20English-ff3d5a)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-v1.4.0-gold)
+![Version](https://img.shields.io/badge/version-v1.5.0-gold)
 
 **🌐 Live Demo:** https://nayoncodex.github.io/jelaadda/
 
-**⬇️ Download:** https://github.com/NayonCodeX/jelaadda/releases/tag/v1.4.0
+**⬇️ Download:** https://github.com/NayonCodeX/jelaadda/releases/tag/v1.5.0
 
 </div>
 
@@ -47,6 +47,7 @@
 - 🏆 **District activity board** (v1.2.0) — real waiting counts per district in live mode; clearly labelled no-data in demo, never faked
 - 🔎 **SEO-ready website** (v1.3.0) — meta/OG/Twitter cards, canonical URL, JSON-LD schema, `robots.txt`, `sitemap.xml`, indexable Bangla+English landing text with all 64 districts
 - 🟢 **Live online counts** (v1.4.0) — total online now (header pill + stat cards), per-district live board with online + waiting counts, district search, division totals, waiting-now and active-chats counters, today's peak, 🔥 most-active-district badge. **Real Firebase presence/queue/rooms data only** — demo mode shows "—" with a clear label, never invented numbers
+- 🔐 **Hidden admin dashboard** (v1.5.0) — not in any menu; open via `#admin` URL hash or long-press the logo. Live login uses **Firebase Auth** (email/password) and database rules let **only the admin email** read `stats`/`reports`. Shows total visits, online now, waiting, active chats, total messages sent, chats started, reports list, per-district online/visits, division totals, today's peak and a last-7-days visits/messages chart. Counters increment via Firebase transactions (`stats/visits`, `stats/messages`, `stats/chatsStarted`, `stats/daily/{date}`, `stats/districtVisits/{district}`) — **counts only, no chat content is stored** (except reports). Demo mode uses a PIN lock screen (default `1234` — **change it** in `ADMIN_CONFIG.pin`; a client PIN is not real security) and shows "—" instead of fake numbers
 - 📱 **Installable PWA** — add to home screen, offline shell, self-updating
 - 🔒 **No accounts, no history** — chats are deleted when they end
 
@@ -77,13 +78,25 @@ Real matching uses a free **Firebase Realtime Database**:
     "waiting":  { ".read": true,  ".write": true },
     "rooms":    { ".read": true,  ".write": true },
     "presence": { ".read": true,  ".write": true },
-    "reports":  { ".read": false, ".write": true },
-    "stats":    { ".read": true,  ".write": true }
+    "reports":  { ".read": "auth != null && auth.token.email == 'PASTE_ADMIN_EMAIL'", ".write": true },
+    "stats":    { ".read": "auth != null && auth.token.email == 'PASTE_ADMIN_EMAIL'", ".write": true,
+                  "peak": { ".read": true } }
   }
 }
 ```
 
-> Note: these starter rules let the anonymous queue/rooms work without accounts. Reports are write-only from the app (only you can read them in the Firebase console). For a large public launch, add Firebase Anonymous Auth and tighten the rules.
+> Note: these starter rules let the anonymous queue/rooms work without accounts. `stats` and `reports` are readable **only by the admin email** (replace `PASTE_ADMIN_EMAIL` in the rules and in `ADMIN_CONFIG.email` in `index.html` with your admin email); anyone can increment counters, and `stats/peak` stays publicly readable for the live board. For a large public launch, add Firebase Anonymous Auth and tighten the rules further.
+
+### 🔐 Admin dashboard setup (owner only)
+
+1. Firebase Console → **Authentication → Sign-in method** → enable **Email/Password**
+2. **Authentication → Users → Add user** — create your admin email + a strong password
+3. In `index.html`, set `ADMIN_CONFIG.email` to that email, and change the demo PIN `ADMIN_CONFIG.pin` from the default `1234`
+4. In the database rules above, replace both `PASTE_ADMIN_EMAIL` values with the same email and **Publish**
+5. Open the site with `#admin` at the end of the URL (e.g. `https://nayoncodex.github.io/jelaadda/#admin`) or long-press the logo — there is no admin button in any menu, so public visitors cannot find it
+6. Log in with the admin email/password to see visits, online now, waiting, active chats, messages sent, chats started, reports, per-district/division numbers, today's peak and the last-7-days chart
+
+> ⚠️ Honest security note: the demo-mode PIN is only a lock screen, not real protection. Real protection is Firebase Auth + the rules above — without the admin login, `stats` and `reports` cannot be read.
 
 ### How matching works
 

@@ -157,13 +157,23 @@ a:hover{text-decoration:underline}
 .distcard .dwait{color:var(--mut);font-size:12px}
 .divrow{display:flex;justify-content:space-between;padding:7px 4px;border-bottom:1px solid #1c1c1c;font-size:13.5px;color:var(--mut)}
 .divrow b{color:#d4d4d4}
+/* v1.5 hidden admin */
+.admgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+@media(min-width:560px){.admgrid{grid-template-columns:repeat(4,1fr)}}
+.chart{display:flex;align-items:flex-end;gap:6px;height:130px;margin:14px 0 4px;border-bottom:1px solid var(--line);padding:0 2px}
+.chart .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.chart .bar{width:100%;max-width:34px;background:linear-gradient(180deg,#22c55e,#14532d);border-radius:6px 6px 0 0;min-height:2px}
+.chart .bar.msg{background:linear-gradient(180deg,#eab308,#713f12)}
+.chartlbl{display:flex;gap:6px}.chartlbl span{flex:1;text-align:center;font-size:10.5px;color:var(--mut)}
+.repitem{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13.5px;background:var(--surface2)}
+.logo{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <button class="langbtn" id="langBtn" onclick="toggleLang()">EN</button>
-  <div class="logo">💬</div>
+  <div class="logo" id="mainLogo">💬</div>
   <h1>Jela<span>Adda</span></h1>
   <div class="tag" data-i18n="tagline">নিজের জেলার মানুষের সাথে অ্যানোনিমাস আড্ডা</div>
   <div class="onlinepill" id="onlinePill"><span class="livedot"></span><span id="onlinePillText">—</span></div>
@@ -277,6 +287,16 @@ a:hover{text-decoration:underline}
     </ul>
     <pre id="rulesPre"></pre>
   </div>
+  <div class="card">
+    <h2>🔐 Admin setup (শুধু মালিকের জন্য / owner only)</h2>
+    <ul>
+      <li>Firebase Console → <b>Authentication → Sign-in method → Email/Password</b> চালু করো, তারপর <b>Users → Add user</b> দিয়ে নিজের admin email + শক্ত password বানাও।</li>
+      <li><code>index.html</code>-এর <code>ADMIN_CONFIG.email</code>-এ সেই email বসাও, আর উপরের Rules-এ <code>PASTE_ADMIN_EMAIL</code> বদলে একই email বসিয়ে Publish করো।</li>
+      <li>Admin খুলতে: সাইটের লিংকের শেষে <code>#admin</code> যোগ করো (যেমন <code>.../jelaadda/#admin</code>) অথবা লোগোতে লং-প্রেস করো। মেনুতে admin নেই, সাধারণ ব্যবহারকারী খুঁজে পাবে না।</li>
+      <li>⚠️ সত্যি কথা: ডেমো মোডের PIN শুধু একটা লক-স্ক্রিন, আসল নিরাপত্তা নয় — ডিফল্ট PIN <code>1234</code> অবশ্যই বদলে নাও (<code>ADMIN_CONFIG.pin</code>)। আসল সুরক্ষা = Firebase Auth + Rules, যাতে stats/reports শুধু admin email-ই পড়তে পারে।</li>
+      <li>Admin-এ যা দেখবে: মোট visits, এখন online, waiting, চলমান chat, মোট messages, chats started, reports-এর তালিকা, জেলা/বিভাগ অনুযায়ী সংখ্যা, আজকের peak, শেষ ৭ দিনের chart। শুধু সংখ্যা গোনা হয় — chat-এর লেখা সংরক্ষণ করা হয় না (শুধু report)।</li>
+    </ul>
+  </div>
 </section>
 
 <!-- SAFETY -->
@@ -312,9 +332,62 @@ a:hover{text-decoration:underline}
   </div>
 </section>
 
+<!-- ADMIN (hidden: open via #admin or long-press logo; not in nav) -->
+<section id="view-admin" class="view">
+  <div class="card" id="adminLoginCard">
+    <h2>🔐 Admin</h2>
+    <p class="small" id="adminLoginNote"></p>
+    <div id="adminAuthFields">
+      <label>Email</label>
+      <input type="email" id="adminEmail" autocomplete="username" placeholder="admin email">
+      <label>Password</label>
+      <input type="password" id="adminPass" autocomplete="current-password" placeholder="password">
+    </div>
+    <div id="adminPinFields" style="display:none">
+      <label>Admin PIN (demo)</label>
+      <input type="password" id="adminPin" inputmode="numeric" placeholder="PIN">
+    </div>
+    <p class="warn" id="adminErr" style="display:none"></p>
+    <button class="btn" onclick="adminLogin()">Login</button>
+    <button class="btn ghost" onclick="closeAdmin()">← Home</button>
+  </div>
+  <div id="adminDash" style="display:none">
+    <div class="card">
+      <h2>📊 Admin Dashboard</h2>
+      <p class="small" id="adminDashNote"></p>
+      <div class="admgrid">
+        <div class="statcard"><div class="num" id="admVisits">—</div><div class="lbl">👀 Total visits</div></div>
+        <div class="statcard"><div class="num" id="admOnline">—</div><div class="lbl">🟢 Online now</div></div>
+        <div class="statcard"><div class="num" id="admWaiting">—</div><div class="lbl">⏳ Waiting</div></div>
+        <div class="statcard"><div class="num" id="admChats">—</div><div class="lbl">💬 Active chats</div></div>
+        <div class="statcard"><div class="num" id="admMessages">—</div><div class="lbl">✉️ Messages sent</div></div>
+        <div class="statcard"><div class="num" id="admChatsStarted">—</div><div class="lbl">🤝 Chats started</div></div>
+        <div class="statcard"><div class="num" id="admReports">—</div><div class="lbl">🚩 Reports</div></div>
+        <div class="statcard"><div class="num" id="admPeak">—</div><div class="lbl">📈 Today's peak</div></div>
+      </div>
+      <h3 style="margin:14px 0 4px;font-size:15px">📅 Last 7 days — visits (green) / messages (gold)</h3>
+      <div class="chart" id="admChart"></div>
+      <div class="chartlbl" id="admChartLbl"></div>
+      <p class="small" id="admChartNote"></p>
+    </div>
+    <div class="card">
+      <h2>📍 District online / visits</h2>
+      <div id="admDistrictBox"></div>
+      <h3 style="margin:16px 0 4px;font-size:15px">🗺️ Division online</h3>
+      <div id="admDivisionBox"></div>
+    </div>
+    <div class="card">
+      <h2>🚩 Reports</h2>
+      <div id="admReportBox"></div>
+      <button class="btn ghost" onclick="adminLogout()">Logout</button>
+      <button class="btn ghost" onclick="closeAdmin()">← Home</button>
+    </div>
+  </div>
+</section>
+
 <footer>
   JelaAdda • Nayon Ahamed (NayonCodeX)<br>
-  <span id="versionLabel">🔄 Version v1.4.0</span>
+  <span id="versionLabel">🔄 Version v1.5.0</span>
 </footer>
 </div>
 
@@ -367,13 +440,23 @@ const FIREBASE_CONFIG = {
   appId: "PASTE_YOUR_APP_ID"
 };
 const FIREBASE_READY = !FIREBASE_CONFIG.apiKey.startsWith("PASTE_") && !FIREBASE_CONFIG.databaseURL.includes("PASTE_");
+/* ============ ADMIN CONFIG — Master: set your admin email + change the demo PIN ============
+   Live admin login uses Firebase Auth email/password; stats/reports are readable only by
+   ADMIN_CONFIG.email via the rules below (replace PASTE_ADMIN_EMAIL there with the same email).
+   The demo PIN is ONLY a lock screen, not real security — change it from the default. */
+const ADMIN_CONFIG = {
+  email: "PASTE_ADMIN_EMAIL",
+  pin: "1234" /* CHANGE THIS default demo PIN */
+};
+const ADMIN_RULE = "auth != null && auth.token.email == 'PASTE_ADMIN_EMAIL'";
 const DB_RULES = {
   rules: {
     waiting: { ".read": true, ".write": true },
     rooms:   { ".read": true, ".write": true },
     presence:{ ".read": true, ".write": true },
-    reports: { ".read": false, ".write": true },
-    stats:   { ".read": true, ".write": true }
+    reports: { ".read": ADMIN_RULE, ".write": true },
+    stats:   { ".read": ADMIN_RULE, ".write": true,
+               peak: { ".read": true } }
   }
 };
 
@@ -435,7 +518,7 @@ function renderBanner(){
   else { b.className="live-banner"; b.id="modeBanner"; b.textContent = lang==="bn" ? "🟢 আসল চ্যাট চালু আছে" : "🟢 Real chat is live"; }
 }
 function showView(v){
-  ["home","search","chat","guide","safety","about"].forEach(x=>document.getElementById("view-"+x).classList.toggle("on",x===v));
+  ["home","search","chat","guide","safety","about","admin"].forEach(x=>document.getElementById("view-"+x).classList.toggle("on",x===v));
   ["home","guide","safety","about"].forEach(x=>document.getElementById("nav-"+x).classList.toggle("on",x===v));
   window.scrollTo(0,0);
 }
@@ -446,7 +529,7 @@ function renderDistricts(q){
     const div=document.createElement("div");
     div.className="distitem"+(selectedDistrict===d[0]?" sel":"");
     div.innerHTML = "<span>"+(lang==="bn"?d[1]:d[0])+"</span><small>"+(lang==="bn"?d[0]:d[1])+" • "+d[2]+"</small>";
-    div.onclick=()=>{ selectedDistrict=d[0]; document.getElementById("startBtn").disabled=false; renderDistricts(document.getElementById("distSearch").value); updatePresence(); };
+    div.onclick=()=>{ selectedDistrict=d[0]; countDistrictVisit(d[0]); document.getElementById("startBtn").disabled=false; renderDistricts(document.getElementById("distSearch").value); updatePresence(); };
     list.appendChild(div);
   });
   if(!list.children.length) list.innerHTML='<div class="distitem"><span>'+(lang==="bn"?"কোনো জেলা পাওয়া যায়নি":"No district found")+'</span></div>';
@@ -522,6 +605,7 @@ function renderLive(){
   divBox.innerHTML = divs.length
     ? divs.map(([dv,n])=>'<div class="divrow"><span>🗺️ '+dv+'</span><b>'+fmtNum(n)+(lang==="bn"?" জন":"")+"</b></div>").join("")
     : '<div class="divrow"><span>'+(lang==="bn"?"এখন কেউ অনলাইন নেই":"Nobody online right now")+'</span><b>0</b></div>';
+  if(adminAuthed) renderAdmin();
   note.textContent = lang==="bn"?"সত্যি সংখ্যা — Firebase presence/queue/rooms থেকে সরাসরি লাইভ।":"Real counts — live from Firebase presence, queue and rooms.";
 }
 function updatePresence(){
@@ -535,7 +619,7 @@ function startLiveListeners(){
   if(liveListenersOn||state.mode!=="live") return;
   liveListenersOn=true;
   loadFirebase(()=>{
-    updatePresence();
+    updatePresence(); countVisit();
     db.ref("presence").on("value",snap=>{ liveData.presence=snap.val()||{}; renderLive(); updatePeak(); });
     db.ref("waiting").on("value",snap=>{ liveData.waiting=snap.val()||{}; renderLive(); });
     db.ref("rooms").on("value",snap=>{ liveData.rooms=snap.val()||{}; renderLive(); });
@@ -548,6 +632,157 @@ function updatePeak(){
   const n=Object.keys(liveData.presence||{}).length;
   const today=new Date().toISOString().slice(0,10);
   db.ref("stats/peak/"+today).transaction(cur=>(cur==null||n>cur)?n:cur);
+}
+
+/* ---- v1.5 counters + hidden admin (counts only, no chat content stored) ---- */
+function todayKey(){ return new Date().toISOString().slice(0,10); }
+function bumpStat(path){
+  if(state.mode!=="live"||!db) return;
+  db.ref(path).transaction(cur=>(typeof cur==="number"?cur:0)+1).catch(()=>{});
+}
+let visitCounted=false;
+function countVisit(){
+  if(visitCounted||state.mode!=="live"||!db) return;
+  visitCounted=true;
+  bumpStat("stats/visits");
+  bumpStat("stats/daily/"+todayKey()+"/visits");
+}
+const districtVisitCounted=new Set();
+function countDistrictVisit(d){
+  if(!d||districtVisitCounted.has(d)||state.mode!=="live"||!db) return;
+  districtVisitCounted.add(d);
+  bumpStat("stats/districtVisits/"+d);
+}
+function countMessage(){ bumpStat("stats/messages"); bumpStat("stats/daily/"+todayKey()+"/messages"); }
+function countChatStarted(){ bumpStat("stats/chatsStarted"); bumpStat("stats/daily/"+todayKey()+"/chats"); }
+
+let adminAuthed=false, adminData={stats:null,reports:null}, adminListenersOn=false;
+function openAdmin(){
+  showView("admin");
+  const demo=state.mode==="demo";
+  document.getElementById("adminAuthFields").style.display=demo?"none":"block";
+  document.getElementById("adminPinFields").style.display=demo?"block":"none";
+  document.getElementById("adminLoginNote").textContent = demo
+    ? (lang==="bn"?"ডেমো মোড — PIN শুধু লক-স্ক্রিন, আসল নিরাপত্তা নয়। ডিফল্ট PIN বদলে নাও। আসল stats Firebase যোগ করলে আসবে, ভুয়া সংখ্যা দেখানো হয় না।":"Demo mode — the PIN is only a lock screen, not real security. Change the default PIN. Real stats appear once Firebase is connected; numbers are never faked.")
+    : (lang==="bn"?"Firebase Auth দিয়ে admin login করো। stats/reports শুধু admin email-ই পড়তে পারে (Rules)।":"Log in with Firebase Auth. Only the admin email can read stats/reports (Rules).");
+  if(adminAuthed) showAdminDash();
+}
+function closeAdmin(){ if(location.hash==="#admin") history.replaceState(null,"",location.pathname+location.search); showView("home"); }
+function adminError(msg){ const e=document.getElementById("adminErr"); e.style.display="block"; e.textContent=msg; }
+function adminLogin(){
+  document.getElementById("adminErr").style.display="none";
+  if(state.mode==="demo"){
+    if(document.getElementById("adminPin").value===ADMIN_CONFIG.pin){ adminAuthed=true; showAdminDash(); }
+    else adminError(lang==="bn"?"ভুল PIN":"Wrong PIN");
+    return;
+  }
+  const email=document.getElementById("adminEmail").value.trim();
+  const pass=document.getElementById("adminPass").value;
+  if(!email||!pass){ adminError(lang==="bn"?"Email ও password দাও":"Enter email and password"); return; }
+  loadFirebase(()=>{
+    if(!firebase.auth){ adminError("Firebase Auth not loaded"); return; }
+    firebase.auth().signInWithEmailAndPassword(email,pass).then(cred=>{
+      if(!ADMIN_CONFIG.email.startsWith("PASTE_") && cred.user.email!==ADMIN_CONFIG.email){
+        firebase.auth().signOut();
+        adminError(lang==="bn"?"এই email admin নয়":"This email is not the admin");
+        return;
+      }
+      adminAuthed=true; showAdminDash();
+    }).catch(err=>adminError(String(err&&err.message||err)));
+  });
+}
+function adminLogout(){
+  adminAuthed=false;
+  if(state.mode==="live"&&window.firebase&&firebase.auth) firebase.auth().signOut().catch(()=>{});
+  document.getElementById("adminDash").style.display="none";
+  document.getElementById("adminLoginCard").style.display="block";
+}
+function showAdminDash(){
+  document.getElementById("adminLoginCard").style.display="none";
+  document.getElementById("adminDash").style.display="block";
+  document.getElementById("adminDashNote").textContent = state.mode==="demo"
+    ? (lang==="bn"?"ডেমো মোড — আসল সংখ্যা Firebase যোগ করলে দেখাবে। ভুয়া সংখ্যা দেখানো হয় না।":"Demo mode — real numbers appear once Firebase is connected. Numbers are never faked.")
+    : (lang==="bn"?"সত্যি সংখ্যা — Firebase counters/presence/queue/rooms থেকে লাইভ। শুধু সংখ্যা, chat-এর লেখা নয়।":"Real numbers — live from Firebase counters, presence, queue and rooms. Counts only, no chat content.");
+  startAdminListeners();
+  renderAdmin();
+}
+function startAdminListeners(){
+  if(adminListenersOn||state.mode!=="live") return;
+  adminListenersOn=true;
+  loadFirebase(()=>{
+    db.ref("stats").on("value",snap=>{ adminData.stats=snap.val()||{}; renderAdmin(); },
+      ()=>{ adminData.stats=null; renderAdmin(); });
+    db.ref("reports").on("value",snap=>{ adminData.reports=snap.val()||{}; renderAdmin(); },
+      ()=>{ adminData.reports=null; renderAdmin(); });
+  });
+}
+function last7Days(){
+  const out=[]; const now=new Date();
+  for(let i=6;i>=0;i--){ const d=new Date(now); d.setDate(now.getDate()-i); out.push(d.toISOString().slice(0,10)); }
+  return out;
+}
+function adminSeries(daily){
+  return last7Days().map(day=>{
+    const v=(daily&&daily[day])||{};
+    return {day, visits:typeof v.visits==="number"?v.visits:0, messages:typeof v.messages==="number"?v.messages:0};
+  });
+}
+function renderAdmin(){
+  if(!adminAuthed) return;
+  const demo=state.mode==="demo";
+  const st=adminData.stats||{};
+  const agg=aggregateLive(liveData.presence,liveData.waiting,liveData.rooms);
+  const set=(id,val)=>{ const el=document.getElementById(id); if(el) el.textContent=demo?"—":(val==null?"—":fmtNum(val)); };
+  set("admVisits", typeof st.visits==="number"?st.visits:null);
+  set("admOnline", agg.totalOnline);
+  set("admWaiting", agg.waitingTotal);
+  set("admChats", agg.activeChats);
+  set("admMessages", typeof st.messages==="number"?st.messages:null);
+  set("admChatsStarted", typeof st.chatsStarted==="number"?st.chatsStarted:null);
+  set("admPeak", liveData.peak);
+  /* reports */
+  let reports=[];
+  if(demo){ try{ reports=JSON.parse(localStorage.getItem("jelaadda-reports")||"[]"); }catch(e){ reports=[]; } }
+  else if(adminData.reports) reports=Object.values(adminData.reports);
+  const repEl=document.getElementById("admReports");
+  if(repEl) repEl.textContent=fmtNum(reports.length);
+  const repBox=document.getElementById("admReportBox");
+  if(repBox){
+    const sorted=[...reports].sort((a,b)=>String(b.at||"").localeCompare(String(a.at||""))).slice(0,50);
+    repBox.innerHTML = sorted.length
+      ? sorted.map(r=>'<div class="repitem">🚩 <b>'+String(r.reason||"other")+'</b> • '+String(r.at||"")+'<br><span class="small">'+(r.myDistrict?districtName(r.myDistrict):"—")+" → "+(r.partnerDistrict?districtName(r.partnerDistrict):"—")+(demo?" • demo (local only)":"")+"</span></div>").join("")
+      : '<p class="small">'+(lang==="bn"?"কোনো রিপোর্ট নেই":"No reports")+"</p>";
+  }
+  /* chart */
+  const chart=document.getElementById("admChart"), lbl=document.getElementById("admChartLbl"), cnote=document.getElementById("admChartNote");
+  if(chart){
+    if(demo){ chart.innerHTML=""; lbl.innerHTML=""; cnote.textContent=lang==="bn"?"ডেমো মোড — chart Firebase যোগ করলে আসবে।":"Demo mode — chart appears once Firebase is connected."; }
+    else{
+      const series=adminSeries(st.daily);
+      const max=Math.max(1,...series.map(x=>Math.max(x.visits,x.messages)));
+      chart.innerHTML=series.map(x=>'<div class="col"><div class="bar" style="height:'+Math.round(x.visits/max*100)+'%" title="visits '+x.visits+'"></div><div class="bar msg" style="height:'+Math.round(x.messages/max*100)+'%" title="messages '+x.messages+'"></div></div>').join("");
+      lbl.innerHTML=series.map(x=>"<span>"+x.day.slice(5)+"<br>"+fmtNum(x.visits)+"/"+fmtNum(x.messages)+"</span>").join("");
+      cnote.textContent=lang==="bn"?"সবুজ = visits, সোনালি = messages (প্রতিদিনের counter থেকে)।":"Green = visits, gold = messages (from daily counters).";
+    }
+  }
+  /* districts */
+  const dBox=document.getElementById("admDistrictBox"), dvBox=document.getElementById("admDivisionBox");
+  if(dBox){
+    if(demo){ dBox.innerHTML='<div class="boardrow"><span>'+(lang==="bn"?"ডেমো মোড — আসল সংখ্যা Firebase যোগ করলে দেখাবে":"Demo mode — real numbers once Firebase is connected")+'</span><b>—</b></div>'; dvBox.innerHTML=""; }
+    else{
+      const dv=st.districtVisits||{};
+      const names=new Set([...Object.keys(agg.byDistrict),...Object.keys(dv)]);
+      const rows=[...names].map(d=>({d,online:(agg.byDistrict[d]||{}).online||0,waiting:(agg.byDistrict[d]||{}).waiting||0,visits:typeof dv[d]==="number"?dv[d]:0}))
+        .sort((a,b)=>b.online-a.online||b.visits-a.visits).slice(0,20);
+      dBox.innerHTML=rows.length
+        ? rows.map(r=>'<div class="boardrow"><span><span class="livedot" style="display:inline-block"></span> '+districtName(r.d)+'</span><b>'+fmtNum(r.online)+" online • ⏳ "+fmtNum(r.waiting)+" • 👀 "+fmtNum(r.visits)+"</b></div>").join("")
+        : '<div class="boardrow"><span>'+(lang==="bn"?"এখনো কোনো তথ্য নেই":"No data yet")+'</span><b>0</b></div>';
+      const divs=Object.entries(agg.byDivision).sort((a,b)=>b[1]-a[1]);
+      dvBox.innerHTML=divs.length
+        ? divs.map(([d,n])=>'<div class="divrow"><span>🗺️ '+d+'</span><b>'+fmtNum(n)+"</b></div>").join("")
+        : '<div class="divrow"><span>'+(lang==="bn"?"এখন কেউ অনলাইন নেই":"Nobody online right now")+'</span><b>0</b></div>';
+    }
+  }
 }
 function districtName(en){ const d=DISTRICTS.find(x=>x[0]===en); return d ? (lang==="bn"?d[1]:d[0]) : en; }
 
@@ -727,7 +962,7 @@ function icebreaker(){
   const q = list[Math.floor(Math.random()*list.length)];
   addMsg("sys","🎲 "+q);
   if(state.mode==="demo") demoReply(false);
-  else if(db && state.roomId) db.ref("rooms/"+state.roomId+"/messages").push({from:uid,text:q,kind:"icebreaker",at:Date.now()});
+  else if(db && state.roomId){ countMessage(); db.ref("rooms/"+state.roomId+"/messages").push({from:uid,text:q,kind:"icebreaker",at:Date.now()}); }
 }
 function nextPartner(){ cleanupChat(); startChat(); }
 function endChat(){ cleanupChat(); showView("home"); }
@@ -754,9 +989,12 @@ function loadFirebase(cb){
   if(db) return cb();
   const s1=document.createElement("script"); s1.src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";
   s1.onload=()=>{ const s2=document.createElement("script"); s2.src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js";
-    s2.onload=()=>{ firebase.initializeApp(FIREBASE_CONFIG); db=firebase.database();
-      updatePresence();
-      cb(); };
+    s2.onload=()=>{ const s3=document.createElement("script"); s3.src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js";
+      const done=()=>{ if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG); db=firebase.database();
+        updatePresence();
+        cb(); };
+      s3.onload=done; s3.onerror=done;
+      document.head.appendChild(s3); };
     document.head.appendChild(s2); };
   document.head.appendChild(s1);
 }
@@ -783,6 +1021,7 @@ function firebaseSearch(nationwide){
         const roomId="r"+uid.slice(1,7)+partner.slice(1,7)+Date.now().toString(36);
         db.ref("waiting/"+partner+"/roomId").transaction(cur=>cur?undefined:roomId,(err,committed)=>{
           if(committed){
+            countChatStarted();
             db.ref("rooms/"+roomId).set({a:uid,b:partner,districtA:selectedDistrict,districtB:all[partner].district,moodA:selectedMood,moodB:(all[partner].mood==null?null:all[partner].mood),interestsA:[...selectedInterests],interestsB:(all[partner].interests||[]),at:Date.now()});
             myRef.update({roomId});
             joinRoom(roomId, all[partner].district, all[partner].district!==selectedDistrict, all[partner].mood, all[partner].interests);
@@ -834,6 +1073,7 @@ function joinRoom(roomId, partnerDistrict, nationwide, partnerMood, partnerInter
 }
 function firebaseSend(text){
   if(db && state.roomId){
+    countMessage();
     db.ref("rooms/"+state.roomId+"/messages").push({from:uid,text,at:Date.now()});
     db.ref("rooms/"+state.roomId+"/typing/"+uid).set(false);
   }
@@ -859,6 +1099,17 @@ document.getElementById("boardSearch").addEventListener("input",renderLive);
 document.getElementById("rulesPre").textContent = JSON.stringify(DB_RULES,null,2);
 applyLang();
 startLiveListeners();
+function checkAdminHash(){ if(location.hash==="#admin") openAdmin(); }
+window.addEventListener("hashchange",checkAdminHash);
+checkAdminHash();
+(function(){
+  const logo=document.getElementById("mainLogo"); let pressTimer=null;
+  const start=()=>{ pressTimer=setTimeout(()=>{ location.hash="admin"; },800); };
+  const stop=()=>{ if(pressTimer) clearTimeout(pressTimer); pressTimer=null; };
+  logo.addEventListener("pointerdown",start);
+  ["pointerup","pointerleave","pointercancel"].forEach(ev=>logo.addEventListener(ev,stop));
+  logo.addEventListener("contextmenu",e=>e.preventDefault());
+})();
 if(!sessionStorage.getItem("jelaadda-age")) document.getElementById("ageModal").classList.add("on");
 
 /* ---- PWA service worker (self-updating) ---- */
