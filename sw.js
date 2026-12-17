@@ -1,6 +1,6 @@
 "use strict";
-const CACHE = "jelaadda-v1.2.0";
-const SHELL = ["./", "index.html", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png"];
+const CACHE = "jelaadda-v1.3.0";
+const SHELL = ["./", "index.html", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "robots.txt", "sitemap.xml"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

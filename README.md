@@ -8,11 +8,11 @@
 ![Offline](https://img.shields.io/badge/offline-shell-007a3d)
 ![Bangla](https://img.shields.io/badge/language-Bangla%20%2B%20English-ff3d5a)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-v1.2.0-gold)
+![Version](https://img.shields.io/badge/version-v1.3.0-gold)
 
 **🌐 Live Demo:** https://nayoncodex.github.io/jelaadda/
 
-**⬇️ Download:** https://github.com/NayonCodeX/jelaadda/releases/tag/v1.2.0
+**⬇️ Download:** https://github.com/NayonCodeX/jelaadda/releases/tag/v1.3.0
 
 </div>
 
@@ -45,6 +45,7 @@
 - ⏱️ **Chat timer + milestones** (v1.2.0) — 1-minute and 5-minute badges
 - ❤️ **Emoji reactions** (v1.2.0) — double-tap or tap 😊 on any message; synced in live mode
 - 🏆 **District activity board** (v1.2.0) — real waiting counts per district in live mode; clearly labelled no-data in demo, never faked
+- 🔎 **SEO-ready website** (v1.3.0) — meta/OG/Twitter cards, canonical URL, JSON-LD schema, `robots.txt`, `sitemap.xml`, indexable Bangla+English landing text with all 64 districts
 - 📱 **Installable PWA** — add to home screen, offline shell, self-updating
 - 🔒 **No accounts, no history** — chats are deleted when they end
 
@@ -88,6 +89,22 @@ Real matching uses a free **Firebase Realtime Database**:
 - The app claims the oldest waiting partner from the same district (or anyone, after the 30s nationwide fallback) with a transaction so two people can't claim the same partner
 - A chat `rooms/{roomId}` is created; messages and typing state sync in realtime
 - Leaving removes the room — no chat history is kept
+
+
+## 🔎 SEO & Google Search
+
+JelaAdda is built to be findable on Google as a proper website: keyword-rich title/description (Bangla + English — *JelaAdda, জেলা আড্ডা, anonymous chat Bangladesh, district chat, stranger chat BD, NayonCodeX, Nayon Ahamed*), Open Graph + Twitter cards, canonical URL, JSON-LD `WebApplication` schema, `robots.txt`, `sitemap.xml`, and indexable landing text listing all 64 districts.
+
+> ⚠️ Indexing is Google's decision — it can take days and ranking is never guaranteed. The steps below help Google discover the site faster.
+
+### Google Search Console setup (site owner's action, ~5 minutes)
+
+1. Go to https://search.google.com/search-console and sign in with your Google account
+2. **Add property → URL prefix** → enter `https://nayoncodex.github.io/jelaadda/`
+3. Verify ownership: choose **HTML tag** method, copy the `google-site-verification` meta tag Google gives you, paste it into `index.html` `<head>`, re-upload `index.html` to GitHub, then click **Verify** (the meta tag must stay in the page)
+4. In Search Console open **Sitemaps**, submit `sitemap.xml`
+5. Use **URL Inspection** on the live URL → **Request Indexing**
+6. Share the live link (Facebook, groups, portfolio) — real visits and links help discovery
 
 ## 🛡️ Safety
 
