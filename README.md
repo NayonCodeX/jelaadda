@@ -8,11 +8,11 @@
 ![Offline](https://img.shields.io/badge/offline-shell-007a3d)
 ![Bangla](https://img.shields.io/badge/language-Bangla%20%2B%20English-ff3d5a)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-v2.0.0-gold)
+![Version](https://img.shields.io/badge/version-v2.1.0-gold)
 
 **🌐 Live Demo:** https://nayoncodex.github.io/jelaadda/
 
-**⬇️ Download:** https://github.com/NayonCodeX/jelaadda/releases/tag/v2.0.0
+**⬇️ Download:** https://github.com/NayonCodeX/jelaadda/releases/tag/v2.1.0
 
 </div>
 
@@ -57,6 +57,7 @@
 - 🎨 **New original logo + clean home** (v1.7.0) — Bangladesh-inspired green rounded square, offset red disc, white chat bubble with two dots (original composition); tidy minimal home with hero, big start button, district picker, compact live stats, group/favourites entry cards and collapsible board/SEO sections
 - 🚀 **Get Start direct chat + auto district** (v2.0.0) — no entry modal, tap Get Start to match instantly; 🌍 Whole Bangladesh option in the top district selector for nationwide matching; 📍 Find my district uses browser location permission to auto-select the nearest of 64 districts (exact position never sent or stored); rules line under the button, harassment warnings/block/report unchanged
 - 🇧🇩 **Bangladesh green-red theme + simple home** (v1.9.0) — top bar with district selector + live district count, minimal hero, one big Start button, group/favourite shortcuts; guide/safety/about moved to tiny footer links, credit at the bottom only
+- 🎨 **3 themes + hero online count** (v2.1.0) — pick 🇧🇩 Bangladesh green-red, 💜 Purple Lady (soft purple/pink) or 🌙 Dark Minimal from the home theme picker; choice is remembered and works with dark/light. The home hero shows a big online-now count with waiting/active-chats underneath — **real Firebase numbers only**, demo mode shows "—" with a clear label. Anonymous-and-safe line on home: no name/number needed, chats deleted when they end, harassment warnings/block and report button
 - 📱 **Installable PWA** — add to home screen, offline shell, self-updating
 - 🔒 **No accounts, no history** — chats are deleted when they end
 
