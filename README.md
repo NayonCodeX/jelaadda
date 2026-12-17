@@ -8,11 +8,11 @@
 ![Offline](https://img.shields.io/badge/offline-shell-007a3d)
 ![Bangla](https://img.shields.io/badge/language-Bangla%20%2B%20English-ff3d5a)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-v1.3.0-gold)
+![Version](https://img.shields.io/badge/version-v1.4.0-gold)
 
 **🌐 Live Demo:** https://nayoncodex.github.io/jelaadda/
 
-**⬇️ Download:** https://github.com/NayonCodeX/jelaadda/releases/tag/v1.3.0
+**⬇️ Download:** https://github.com/NayonCodeX/jelaadda/releases/tag/v1.4.0
 
 </div>
 
@@ -46,6 +46,7 @@
 - ❤️ **Emoji reactions** (v1.2.0) — double-tap or tap 😊 on any message; synced in live mode
 - 🏆 **District activity board** (v1.2.0) — real waiting counts per district in live mode; clearly labelled no-data in demo, never faked
 - 🔎 **SEO-ready website** (v1.3.0) — meta/OG/Twitter cards, canonical URL, JSON-LD schema, `robots.txt`, `sitemap.xml`, indexable Bangla+English landing text with all 64 districts
+- 🟢 **Live online counts** (v1.4.0) — total online now (header pill + stat cards), per-district live board with online + waiting counts, district search, division totals, waiting-now and active-chats counters, today's peak, 🔥 most-active-district badge. **Real Firebase presence/queue/rooms data only** — demo mode shows "—" with a clear label, never invented numbers
 - 📱 **Installable PWA** — add to home screen, offline shell, self-updating
 - 🔒 **No accounts, no history** — chats are deleted when they end
 
@@ -76,7 +77,8 @@ Real matching uses a free **Firebase Realtime Database**:
     "waiting":  { ".read": true,  ".write": true },
     "rooms":    { ".read": true,  ".write": true },
     "presence": { ".read": true,  ".write": true },
-    "reports":  { ".read": false, ".write": true }
+    "reports":  { ".read": false, ".write": true },
+    "stats":    { ".read": true,  ".write": true }
   }
 }
 ```
@@ -89,6 +91,7 @@ Real matching uses a free **Firebase Realtime Database**:
 - The app claims the oldest waiting partner from the same district (or anyone, after the 30s nationwide fallback) with a transaction so two people can't claim the same partner
 - A chat `rooms/{roomId}` is created; messages and typing state sync in realtime
 - Leaving removes the room — no chat history is kept
+- **Live counts (v1.4.0):** every visitor writes `presence/{uid}` with their chosen district (`onDisconnect` removes it); the app aggregates presence + `waiting` queue + `rooms` client-side for total online, per-district online/waiting, division totals and active chats, and records today's peak in `stats/peak/{date}`. Without Firebase (demo mode) all counters show "—" — counts are never faked
 
 
 ## 🔎 SEO & Google Search
