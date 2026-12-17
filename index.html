@@ -8,7 +8,7 @@
 <meta name="keywords" content="JelaAdda, জেলা আড্ডা, anonymous chat Bangladesh, district chat, stranger chat BD, Bangla chat, Bangladesh chat app, অ্যানোনিমাস চ্যাট, জেলার আড্ডা, NayonCodeX, Nayon Ahamed">
 <meta name="author" content="Nayon Ahamed (NayonCodeX)">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#006a4e">
 <link rel="canonical" href="https://nayoncodex.github.io/jelaadda/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="JelaAdda">
@@ -260,6 +260,84 @@ details.incard>summary{cursor:pointer;font-weight:700;color:var(--mut);padding:1
 .levelbar i{display:block;height:100%;background:linear-gradient(90deg,#00a651,#eab308);border-radius:999px;transition:width .4s}
 .gname{font-size:11.5px;font-weight:800;color:var(--grn);margin-bottom:2px}
 .msgwrap.them .gname{align-self:flex-start}
+
+/* v1.8.0 Bangladesh green-red theme (design only) */
+:root{--bg:#04150e;--surface:#0a2418;--surface2:#0f3120;--line:#1d4a32;--txt:#ffffff;--mut:#b9d6c4;--grn:#00c853;--grn-d:#ffffff;--red:#f42a41;--bd-green:#006a4e;--bd-red:#f42a41;--navbg:rgba(4,21,14,.94);--hover:#123c27;--softline:#173d29;--placeholder:#7fa78d}
+body{background:radial-gradient(560px 380px at 50% -120px,rgba(244,42,65,.34),transparent 62%),radial-gradient(900px 620px at 50% -200px,rgba(0,168,107,.42),transparent 65%),linear-gradient(180deg,#06301f 0%,#04150e 340px,#03110a 100%);background-attachment:fixed}
+header{padding:34px 8px 20px}
+header:before{content:"";position:absolute;left:50%;top:6px;width:230px;height:230px;transform:translateX(-38%);border-radius:50%;background:radial-gradient(circle,rgba(244,42,65,.30),rgba(244,42,65,0) 68%);pointer-events:none}
+.logo{width:96px;height:96px;position:relative}
+.brandlogo{filter:drop-shadow(0 14px 28px rgba(0,0,0,.5)) drop-shadow(0 0 22px rgba(244,42,65,.35))}
+h1{font-size:46px;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.45)}
+h1 span{color:#ff4757}
+.tag{color:#d7ecdd;font-weight:600}
+.featurechips span{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#eafff1;backdrop-filter:blur(6px)}
+.onlinepill{background:rgba(0,106,78,.45);border-color:rgba(0,200,83,.55);color:#c9ffe0}
+.livedot{background:#ff4757;box-shadow:0 0 0 0 rgba(244,42,65,.6)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(244,42,65,.55)}70%{box-shadow:0 0 0 9px rgba(244,42,65,0)}100%{box-shadow:0 0 0 0 rgba(244,42,65,0)}}
+.card{background:linear-gradient(165deg,rgba(16,58,38,.96),rgba(7,32,21,.98));border:1px solid #1f5c3d;border-radius:22px;box-shadow:0 14px 34px rgba(0,0,0,.34)}
+.card h2{color:#fff}
+input[type=text],select,textarea{background:#062015;border-color:#245c3e;color:#fff}
+input:focus,select:focus,textarea:focus{border-color:#ff4757;box-shadow:0 0 0 3px rgba(244,42,65,.22)}
+.distlist{background:#062015;border-color:#245c3e}
+.distitem{border-bottom-color:var(--softline)}
+.distitem:hover,.distitem.sel{background:#0d3d27}
+.distitem.sel{color:#7dffb0}
+#startBtn{background:linear-gradient(135deg,#ff4757,#d90429 58%,#b3001b);color:#fff;font-size:19px;padding:19px;border-radius:22px;box-shadow:0 14px 32px rgba(244,42,65,.42),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn{background:linear-gradient(135deg,#00b35c,#006a4e 60%,#00523d);color:#fff;box-shadow:0 10px 26px rgba(0,106,78,.45),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn.ghost{background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(135deg,#00c853,#f42a41) border-box;color:#fff}
+.btn.danger{color:#ff8fa0;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(135deg,#f42a41,#ff7b54) border-box}
+.chip{background:rgba(255,255,255,.06);border-color:#245c3e;color:#cfe9d7}
+.chip.on{background:linear-gradient(135deg,#00b35c,#006a4e);color:#fff;box-shadow:0 6px 16px rgba(0,106,78,.5)}
+.entrycard{background:linear-gradient(160deg,#0e3a26,#082418);border-color:#1f5c3d;border-radius:22px}
+.entrycard:hover{border-color:#ff4757}
+.badgestrip{background:linear-gradient(160deg,#0e3a26,#082418);border-color:#1f5c3d;border-radius:22px}
+.badgestrip .go{color:#ff4757}
+.statcard{background:linear-gradient(160deg,#0d3a26,#071f14);border-color:#1f5c3d}
+.statcard .num{color:#3dff8f}
+details.fold{background:linear-gradient(165deg,rgba(16,58,38,.96),rgba(7,32,21,.98));border-color:#1f5c3d;border-radius:22px}
+nav{background:var(--navbg);border-top:1px solid #1f5c3d}
+nav button{color:#8fb69c}
+nav button.on{color:#ff4757}
+.msg.me{background:linear-gradient(135deg,#00b35c,#006a4e);color:#fff}
+.msg.them{background:#123c27;color:#fff}
+.sendbtn{background:linear-gradient(135deg,#ff4757,#d90429);color:#fff;box-shadow:0 8px 20px rgba(244,42,65,.45)}
+.chatbox{background:rgba(4,24,15,.72);border-color:#1f5c3d}
+.metapill{background:#0d3d27;border-color:#1f5c3d;color:#8fffc0}
+.toolbtn{background:linear-gradient(var(--surface2),var(--surface2)) padding-box,linear-gradient(135deg,#00c853,#f42a41) border-box;color:#fff}
+.setbtn{background:#0d3d27;border-color:#245c3e;color:#eafff1}
+.setbtn.on{border-color:#ff4757;color:#ff8fa0}
+.langbtn,.themebtn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#fff}
+a{color:#3dff8f}
+footer{color:#7fa78d}
+.demo-banner{background:rgba(244,42,65,.14);border-color:rgba(244,42,65,.5);color:#ffd7dc}
+.live-banner{background:rgba(0,200,83,.14);border-color:rgba(0,200,83,.5);color:#c9ffe0}
+.spin{border-top-color:#ff4757}
+.levelbar i{background:linear-gradient(90deg,#006a4e,#00c853,#f42a41)}
+html[data-theme="light"]{--bg:#f2fbf4;--surface:#ffffff;--surface2:#e8f6ec;--line:#bfe3cc;--txt:#06281a;--mut:#3f5c4a;--grn:#006a4e;--grn-d:#ffffff;--navbg:rgba(255,255,255,.95);--hover:#dcf3e3;--softline:#d7ecdd;--placeholder:#7a9a85}
+html[data-theme="light"] body{background:radial-gradient(560px 360px at 50% -130px,rgba(244,42,65,.20),transparent 62%),radial-gradient(900px 600px at 50% -220px,rgba(0,168,107,.24),transparent 65%),linear-gradient(180deg,#dff5e6 0%,#f2fbf4 360px,#ffffff 100%);background-attachment:fixed}
+html[data-theme="light"] h1{color:#006a4e;text-shadow:none}
+html[data-theme="light"] h1 span{color:#d90429}
+html[data-theme="light"] .tag{color:#245c3e}
+html[data-theme="light"] .featurechips span{background:#fff;border-color:#bfe3cc;color:#006a4e}
+html[data-theme="light"] .onlinepill{background:#e2f7e9;border-color:#8fd8ab;color:#005c43}
+html[data-theme="light"] .card,html[data-theme="light"] details.fold{background:#fff;border-color:#bfe3cc;box-shadow:0 10px 26px rgba(0,106,78,.12)}
+html[data-theme="light"] .card h2{color:#06281a}
+html[data-theme="light"] input[type=text],html[data-theme="light"] select,html[data-theme="light"] textarea{background:#fff;border-color:#bfe3cc;color:#06281a}
+html[data-theme="light"] .distlist{background:#fff;border-color:#bfe3cc}
+html[data-theme="light"] .distitem.sel{color:#006a4e}
+html[data-theme="light"] .chip{background:#fff;border-color:#bfe3cc;color:#245c3e}
+html[data-theme="light"] .entrycard,html[data-theme="light"] .badgestrip{background:linear-gradient(160deg,#ffffff,#e8f6ec);border-color:#bfe3cc;color:#06281a}
+html[data-theme="light"] .statcard{background:linear-gradient(160deg,#e8f6ec,#ffffff);border-color:#bfe3cc}
+html[data-theme="light"] .statcard .num{color:#006a4e}
+html[data-theme="light"] nav button{color:#5b7a66}
+html[data-theme="light"] nav button.on{color:#d90429}
+html[data-theme="light"] .msg.them{background:#e8f6ec;color:#06281a}
+html[data-theme="light"] .chatbox{background:#f7fdf8;border-color:#bfe3cc}
+html[data-theme="light"] .langbtn,html[data-theme="light"] .themebtn{background:#fff;border-color:#bfe3cc;color:#006a4e}
+html[data-theme="light"] .setbtn{background:#e8f6ec;border-color:#bfe3cc;color:#06281a}
+html[data-theme="light"] a{color:#006a4e}
+html[data-theme="light"] footer{color:#5b7a66}
 </style>
 </head>
 <body>
@@ -593,7 +671,7 @@ details.incard>summary{cursor:pointer;font-weight:700;color:var(--mut);padding:1
 
 <footer>
   JelaAdda • Nayon Ahamed (NayonCodeX)<br>
-  <span id="versionLabel">🔄 Version v1.7.0</span>
+  <span id="versionLabel">🔄 Version v1.8.0</span>
 </footer>
 </div>
 
@@ -1569,7 +1647,7 @@ function applyTheme(theme){
   const btn=document.getElementById("themeBtn");
   if(btn){ btn.textContent=theme==="light"?"☀️":"🌙"; btn.title=theme==="light"?(lang==="bn"?"ডার্ক থিম":"Dark theme"):(lang==="bn"?"লাইট থিম":"Light theme"); }
   const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta) meta.setAttribute("content",theme==="light"?"#f6f8f6":"#0a0a0a");
+  if(meta) meta.setAttribute("content",theme==="light"?"#f2fbf4":"#04150e");
 }
 function toggleTheme(){ applyTheme(currentTheme()==="light"?"dark":"light"); }
 
