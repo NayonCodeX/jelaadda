@@ -389,8 +389,11 @@ html[data-theme="light"] .topcount{color:#006a4e;background:#e2f7e9}
     <input type="text" id="distSearch" data-i18n-ph="searchDistrict" placeholder="জেলা খুঁজো…">
     <div class="distlist" id="distList"></div>
     </div>
-    <button class="btn" id="startBtn" onclick="startChat()" disabled data-i18n="start">আড্ডা শুরু করো</button>
-    <p class="small" style="margin-top:10px" data-i18n="ageNote">শুধু ১৮+ বয়সীদের জন্য। নিজের নাম, নম্বর, ঠিকানা বা OTP কাউকে দিও না।</p>
+    <button class="btn" id="startBtn" onclick="startChat()" data-i18n="start">🚀 Get Start — আড্ডা শুরু</button>
+    <p class="small" style="margin-top:10px" data-i18n="rulesLine">শুরু করলেই নিয়ম মেনে নিচ্ছো — হয়রানি করলে সতর্কবার্তা, ৩ বার হলে ব্লক। নাম/নম্বর/OTP কাউকে দিও না।</p>
+    <button class="btn ghost" id="geoBtn" onclick="findMyDistrict()" data-i18n="geoBtn">📍 আমার জেলা খুঁজো</button>
+    <p class="small" id="geoStatus" style="margin-top:8px"></p>
+    <p class="small" data-i18n="geoPrivacy">লোকেশন শুধু তোমার জেলা বের করতে ব্যবহার হয় — সঠিক অবস্থান কোথাও পাঠানো বা রাখা হয় না।</p>
     <details class="incard">
       <summary data-i18n="moreOptions">🎯 আগ্রহ ও মুড (ঐচ্ছিক)</summary>
       <label data-i18n="interests">আগ্রহ (ঐচ্ছিক)</label>
@@ -696,7 +699,7 @@ html[data-theme="light"] .topcount{color:#006a4e;background:#e2f7e9}
   Made by <b>Nayon Ahamed</b> (NayonCodeX) •
   <a href="https://github.com/NayonCodeX" target="_blank" rel="noopener">GitHub</a> •
   <a href="https://www.facebook.com/NayonAhamedOfficial" target="_blank" rel="noopener">Facebook</a><br>
-  <span id="versionLabel">🔄 Version v1.9.0</span>
+  <span id="versionLabel">🔄 Version v2.0.0</span>
   <div class="footlinks">
     <button onclick="showView('guide')" data-i18n="navGuide">গাইড</button>
     <button onclick="showView('safety')" data-i18n="navSafety">নিরাপত্তা</button>
@@ -705,16 +708,6 @@ html[data-theme="light"] .topcount{color:#006a4e;background:#e2f7e9}
 </footer>
 </div>
 
-
-<!-- AGE GATE -->
-<div class="modal" id="ageModal">
-  <div class="box">
-    <h2 data-i18n="ageTitle">বয়স যাচাই 🔞</h2>
-    <p data-i18n="ageDesc">JelaAdda শুধু ১৮ বছর বা তার বেশি বয়সীদের জন্য। অজানা মানুষের সাথে চ্যাটে নিজের ব্যক্তিগত তথ্য দিও না।</p>
-    <label class="checkrow"><input type="checkbox" id="ageCheck"><span data-i18n="ageCheck">আমার বয়স ১৮+ এবং আমি নিয়ম মেনে চলবো</span></label>
-    <button class="btn" id="ageBtn" onclick="confirmAge()" disabled data-i18n="ageGo">এগিয়ে যাও</button>
-  </div>
-</div>
 
 <!-- REPORT -->
 <div class="modal" id="reportModal">
@@ -814,6 +807,32 @@ const DISTRICTS = [
 ["Shariatpur","শরীয়তপুর","Dhaka"],["Sherpur","শেরপুর","Mymensingh"],["Sirajganj","সিরাজগঞ্জ","Rajshahi"],["Sunamganj","সুনামগঞ্জ","Sylhet"],
 ["Sylhet","সিলেট","Sylhet"],["Tangail","টাঙ্গাইল","Dhaka"],["Thakurgaon","ঠাকুরগাঁও","Rangpur"],["Chapainawabganj","চাঁপাইনবাবগঞ্জ","Rajshahi"]
 ];
+const NATIONWIDE="__nationwide__";
+/* district centre coordinates [lat,lng] for nearest-district lookup */
+const DISTRICT_COORDS={"Bagerhat":[22.65,89.79],"Bandarban":[22.20,92.22],"Barguna":[22.15,90.13],"Barishal":[22.70,90.35],"Bhola":[22.69,90.65],"Bogura":[24.85,89.37],"Brahmanbaria":[23.96,91.11],"Chandpur":[23.23,90.66],"Chattogram":[22.36,91.78],"Chuadanga":[23.64,88.84],"Cox's Bazar":[21.45,91.97],"Cumilla":[23.46,91.18],"Dhaka":[23.81,90.41],"Dinajpur":[25.63,88.63],"Faridpur":[23.61,89.84],"Feni":[23.02,91.40],"Gaibandha":[25.33,89.54],"Gazipur":[24.00,90.43],"Gopalganj":[23.01,89.83],"Habiganj":[24.37,91.42],"Jamalpur":[24.94,89.94],"Jashore":[23.17,89.21],"Jhalokati":[22.64,90.20],"Jhenaidah":[23.54,89.17],"Joypurhat":[25.10,89.02],"Khagrachhari":[23.12,91.98],"Khulna":[22.85,89.54],"Kishoreganj":[24.44,90.78],"Kurigram":[25.81,89.64],"Kushtia":[23.90,89.12],"Lakshmipur":[22.94,90.83],"Lalmonirhat":[25.92,89.45],"Madaripur":[23.16,90.19],"Magura":[23.49,89.42],"Manikganj":[23.86,90.01],"Meherpur":[23.76,88.63],"Moulvibazar":[24.48,91.78],"Munshiganj":[23.55,90.53],"Mymensingh":[24.75,90.41],"Naogaon":[24.79,88.93],"Narail":[23.17,89.51],"Narayanganj":[23.62,90.50],"Narsingdi":[23.92,90.72],"Natore":[24.42,89.00],"Netrokona":[24.88,90.73],"Nilphamari":[25.93,88.86],"Noakhali":[22.87,91.10],"Pabna":[24.01,89.24],"Panchagarh":[26.34,88.55],"Patuakhali":[22.36,90.33],"Pirojpur":[22.58,89.97],"Rajbari":[23.76,89.64],"Rajshahi":[24.37,88.60],"Rangamati":[22.66,92.18],"Rangpur":[25.74,89.27],"Satkhira":[22.72,89.07],"Shariatpur":[23.24,90.43],"Sherpur":[25.02,90.02],"Sirajganj":[24.46,89.71],"Sunamganj":[25.07,91.40],"Sylhet":[24.90,91.87],"Tangail":[24.25,89.92],"Thakurgaon":[26.03,88.46],"Chapainawabganj":[24.60,88.28]};
+function nearestDistrict(lat,lng){
+  let best=null,bestKm=Infinity;
+  DISTRICTS.forEach(d=>{ const c=DISTRICT_COORDS[d[0]]; if(!c) return;
+    const R=6371, dLat=(c[0]-lat)*Math.PI/180, dLng=(c[1]-lng)*Math.PI/180;
+    const a=Math.sin(dLat/2)**2+Math.cos(lat*Math.PI/180)*Math.cos(c[0]*Math.PI/180)*Math.sin(dLng/2)**2;
+    const km=2*R*Math.asin(Math.sqrt(a));
+    if(km<bestKm){ bestKm=km; best=d[0]; } });
+  return best;
+}
+function findMyDistrict(){
+  const st=document.getElementById("geoStatus");
+  const say=(bn,en)=>{ if(st) st.textContent=lang==="bn"?bn:en; };
+  if(!("geolocation" in navigator)){ say("এই ব্রাউজারে লোকেশন নেই — উপরে নিজে জেলা বেছে নাও।","No location in this browser — pick your district above."); return; }
+  say("📍 জেলা খুঁজছি… অনুমতি দাও","📍 Finding your district… please allow location");
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const d=nearestDistrict(pos.coords.latitude,pos.coords.longitude);
+    if(d){ selectDistrict(d); say("✅ তোমার জেলা: "+districtName(d)+" — Get Start চাপলেই চ্যাট শুরু","✅ Your district: "+districtName(d)+" — tap Get Start to chat"); }
+    else say("জেলা বের করা যায়নি — উপরে নিজে বেছে নাও।","Could not detect district — pick it above.");
+  },err=>{
+    if(err && err.code===1) say("লোকেশনের অনুমতি দেওয়া হয়নি — উপরে নিজে জেলা বেছে নাও, অথবা 🌍 সারা বাংলাদেশ বেছে নাও।","Location permission denied — pick your district above, or choose 🌍 Whole Bangladesh.");
+    else say("লোকেশন পাওয়া যায়নি — উপরে নিজে জেলা বেছে নাও।","Location unavailable — pick your district above.");
+  },{timeout:10000,maximumAge:300000});
+}
 const INTERESTS = [["⚽ খেলা","⚽ Sports"],["🎬 সিনেমা","🎬 Movies"],["📚 পড়াশোনা","📚 Study"],["💻 টেক","💻 Tech"],["🎵 গান","🎵 Music"],["🍛 খাবার","🍛 Food"],["✈️ ভ্রমণ","✈️ Travel"],["💼 কাজ","💼 Work"]];
 const MOODS = [["😊","খুশি","Happy"],["😔","মন খারাপ","Sad"],["🥱","বোরিং লাগছে","Bored"],["🗣️","আড্ডাবাজ","Talkative"],["😌","শান্ত","Calm"]];
 const ICEBREAKERS_BN = ["তোমার জেলার সবচেয়ে মজার জায়গা কোনটা?","চা নাকি কফি — কোনটা ছাড়া দিন চলে না?","ছোটবেলার সবচেয়ে প্রিয় খেলা কী ছিল?","একদিনের জন্য কোথায় ঘুরতে যেতে চাও?","তোমার প্রিয় খাবার কোনটা, কোথায় সেরা পাওয়া যায়?","সিনেমা নাকি গান — কোনটা বেশি টানে?","বৃষ্টির দিনে তুমি কী করো?","তোমার জেলার কোন খাবার সারা দেশে বিখ্যাত হওয়া উচিত?","শেষ কবে হো হো করে হেসেছিলে?","সকালে ওঠা মানুষ, নাকি রাতজাগা পাখি?","একটা সুপারপাওয়ার পেলে কোনটা নেবে?","তোমার প্রিয় ঋতু কোনটা, কেন?","ক্রিকেটে বাংলাদেশের সেরা মুহূর্ত কোনটা তোমার কাছে?","বই পড়ো? শেষ কোন বইটা ভালো লেগেছিল?","পাহাড় নাকি সমুদ্র?","তোমার এলাকার সবচেয়ে সুন্দর দৃশ্য কোনটা?","ছুটির দিনে সাধারণত কী করো?","কোন গানটা বারবার শুনতে ইচ্ছা করে?","ভবিষ্যতে নিজেকে কোথায় দেখতে চাও?","আজকের দিনের সবচেয়ে ভালো মুহূর্ত কোনটা?"];
@@ -828,8 +847,8 @@ function computeMatchPct(mine, theirs){
 }
 
 const I18N = {
-bn:{tagline:"নিজের জেলার মানুষের সাথে অ্যানোনিমাস আড্ডা",homeTitle:"কার সাথে আড্ডা দেবে?",homeDesc:"নিজের জেলা বেছে নাও — সেই জেলার অজানা একজনের সাথে টেক্সট চ্যাট হবে। সাইনআপ নেই, নাম নেই, চ্যাট ছাড়লেই মুছে যাবে। নিজের জেলায় ৩০ সেকেন্ডে কেউ না পেলে সারা দেশ থেকে ম্যাচ হবে।",yourDistrict:"তোমার জেলা",searchDistrict:"জেলা খুঁজো… যেমন: ঢাকা / Dhaka",interests:"আগ্রহ (ঐচ্ছিক)",start:"আড্ডা শুরু করো",ageNote:"শুধু ১৮+ বয়সীদের জন্য। নিজের নাম, নম্বর, ঠিকানা বা OTP কাউকে দিও না।",howTitle:"কীভাবে কাজ করে",how1:"জেলা বেছে \"আড্ডা শুরু করো\" চাপো",how2:"একই জেলার অপেক্ষমাণ আরেকজনের সাথে ম্যাচ হবে",how3:"৩০ সেকেন্ডে নিজের জেলায় কেউ না পেলে সারা দেশ থেকে ম্যাচ",how4:"\"পরের জন\" চাপলে নতুন মানুষ, \"শেষ\" চাপলে চ্যাট মুছে যাবে",cancel:"বাতিল করো",typeMsg:"মেসেজ লিখো…",next:"পরের জন ⏭",report:"রিপোর্ট ⚠",end:"শেষ ✕",guideTitle:"আসল চ্যাট চালু করার গাইড (Firebase)",guideDesc:"GitHub Pages শুধু ওয়েবসাইট দেখাতে পারে — আসল মানুষের সাথে ম্যাচ করতে ফ্রি Firebase Realtime Database লাগবে। যতক্ষণ সেটা যোগ না হচ্ছে, অ্যাপ ডেমো মোডে চলবে।",g1:"console.firebase.google.com-এ ফ্রি প্রজেক্ট বানাও",g2:"Realtime Database তৈরি করো (locked mode)",g3:"Project settings → Web app যোগ করে config কপি করো",g4:"index.html-এর FIREBASE_CONFIG-এ config বসাও",g5:"নিচের Rules Database → Rules-এ বসিয়ে Publish করো",safetyTitle:"নিরাপত্তা ও নিয়ম",s1:"বয়স ১৮+ না হলে ব্যবহার করো না",s2:"নিজের আসল নাম, ফোন নম্বর, ঠিকানা, ছবি, OTP বা পাসওয়ার্ড কাউকে দিও না",s3:"টাকা চাইলে বা লিংক পাঠালে সাবধান — প্রতারণা হতে পারে",s4:"খারাপ ব্যবহার হলে রিপোর্ট করে \"পরের জন\" চাপো",s5:"গালি/অশ্লীল কথা ফিল্টার করা হয়, বারবার করলে ব্লক হতে পারো",s6:"⚠️ হয়রানি করলে সতর্কবার্তা আসবে — ৩ বার সতর্ক হলে চ্যাট বন্ধ ও ১ ঘণ্টা ব্লক, আবার হলে ২৪ ঘণ্টা ব্লক। ৩ জন আলাদা মানুষ রিপোর্ট করলেও ব্লক হতে পারে।",privacyTitle:"প্রাইভেসি ও শর্ত",privacyDesc:"কোনো অ্যাকাউন্ট নেই, নাম/নম্বর/ইমেইল নেওয়া হয় না। চ্যাট শেষ করলে কথোপকথন মুছে যায়, হিস্ট্রি রাখা হয় না। রিপোর্ট করা হলে শুধু রিপোর্টের তথ্য (কারণ ও সময়) নিরাপত্তা যাচাইয়ের জন্য রাখা হয়। এই সেবা যেমন আছে তেমনই দেওয়া হয়; অন্যের আচরণের দায় ব্যবহারকারীর নিজের। বাংলাদেশের আইন অনুযায়ী অবৈধ কিছু করা যাবে না। জরুরি প্রয়োজনে ৯৯৯-এ কল করো।",aboutDesc:"বাংলাদেশের ৬৪ জেলার মানুষের জন্য অ্যানোনিমাস জেলা-ভিত্তিক আড্ডা।",developer:"ডেভেলপার",brand:"ব্র্যান্ড",navHome:"হোম",navGuide:"গাইড",navSafety:"নিরাপত্তা",navAbout:"সম্পর্কে",ageTitle:"বয়স যাচাই 🔞",ageDesc:"JelaAdda শুধু ১৮ বছর বা তার বেশি বয়সীদের জন্য। অজানা মানুষের সাথে চ্যাটে নিজের ব্যক্তিগত তথ্য দিও না।",ageCheck:"আমার বয়স ১৮+ এবং আমি নিয়ম মেনে চলবো",ageGo:"এগিয়ে যাও",reportTitle:"রিপোর্ট করো ⚠",reportDesc:"কেন রিপোর্ট করছো বেছে নাও। রিপোর্ট পাঠালে এই চ্যাট শেষ হয়ে যাবে।",reportReason:"কারণ",rAbuse:"গালি / হয়রানি",rSexual:"অশ্লীল আচরণ",rScam:"প্রতারণা / টাকা চাওয়া",rSpam:"স্প্যাম / লিংক",rOther:"অন্যান্য",reportSend:"রিপোর্ট পাঠাও",mood:"আজকের মুড 😊",moodPref:"একই মুডের মানুষকে আগে ম্যাচ করো",boardTitle:"🏆 জেলা অ্যাক্টিভিটি বোর্ড",statOnline:"🟢 এখন অনলাইন",statWaiting:"⏳ অপেক্ষমাণ",statChats:"💬 চলমান চ্যাট",statPeak:"📈 আজকের সর্বোচ্চ",boardSearch:"জেলার লাইভ সংখ্যা খুঁজো…",divisionTitle:"🗺️ বিভাগ অনুযায়ী অনলাইন",icebreaker:"🎲 আইসব্রেকার প্রশ্ন",chip64:"📍 ৬৪ জেলা",chipNoSignup:"🔒 সাইনআপ নেই",chipGroup:"👥 গ্রুপ আড্ডা",chipFav:"⭐ ফেভারিট",chipBadge:"🏅 ব্যাজ",moreOptions:"🎯 আগ্রহ ও মুড (ঐচ্ছিক)",groupTitle:"জেলার গ্রুপ আড্ডা",groupDesc:"নিজের জেলার সবার সাথে একসাথে আড্ডা",favTitle:"⭐ ফেভারিট মানুষ",favDesc:"কোড দিয়ে আবার সেই মানুষটার সাথে আড্ডা",boardMore:"📍 জেলা ও বিভাগের লাইভ সংখ্যা",leaveGroup:"গ্রুপ ছাড়ো ✕",badgeTitle:"🏅 আমার ব্যাজ ও লেভেল",badgeNote:"ভদ্রভাবে আড্ডা দিলে লেভেল বাড়ে, সতর্কবার্তা পেলে কমে। হিসাব তোমার ফোনেই থাকে।",favHow:"চ্যাটের সময় দুজনেই একই রিকানেক্ট কোড দেখতে পাও। কোডটা রেখে দিলে পরে দুজনে কোড বসিয়ে আবার আড্ডা দিতে পারবে।",reconnectLabel:"রিকানেক্ট কোড বসাও",reconnectGo:"আবার আড্ডা",backHome:"← হোম",saveFav:"⭐ ফেভারিটে রাখো",endTitle:"আড্ডা শেষ 👋",endDesc:"মানুষটা ভালো লেগেছে? ফেভারিটে রেখে দাও — পরে রিকানেক্ট কোড দিয়ে আবার আড্ডা দিতে পারবে। কোডটা অপর পাশের জনও দেখেছে।",favNickname:"ডাকনাম (শুধু তোমার ফোনে থাকবে)"},
-en:{tagline:"Anonymous chat with people from your district",homeTitle:"Who will you chat with?",homeDesc:"Pick your district — you'll text-chat with a stranger from that district. No signup, no name, chat deleted when you leave. If nobody from your district is found in 30 seconds, you match nationwide.",yourDistrict:"Your district",searchDistrict:"Search district… e.g. Dhaka / ঢাকা",interests:"Interests (optional)",start:"Start chatting",ageNote:"18+ only. Never share your name, number, address or OTP.",howTitle:"How it works",how1:"Pick a district and tap \"Start chatting\"",how2:"You match with someone waiting from the same district",how3:"No one from your district in 30 seconds? Nationwide match",how4:"\"Next\" for a new person, \"End\" deletes the chat",cancel:"Cancel",typeMsg:"Type a message…",next:"Next ⏭",report:"Report ⚠",end:"End ✕",guideTitle:"Enable real chat (Firebase guide)",guideDesc:"GitHub Pages can only serve the website — matching real people needs a free Firebase Realtime Database. Until it is connected, the app runs in demo mode.",g1:"Create a free project at console.firebase.google.com",g2:"Create a Realtime Database (locked mode)",g3:"Project settings → add a Web app and copy the config",g4:"Paste the config into FIREBASE_CONFIG in index.html",g5:"Paste the rules below into Database → Rules and Publish",safetyTitle:"Safety & rules",s1:"Do not use if you are under 18",s2:"Never share your real name, phone number, address, photos, OTP or password",s3:"Be careful if someone asks for money or sends links — it may be a scam",s4:"If someone misbehaves, report and tap \"Next\"",s5:"Abusive language is filtered; repeat offenders may be blocked",s6:"⚠️ Harassment triggers a warning — 3 warnings end the chat and block matching for 1 hour (repeat: 24 hours). Reports from 3 different partners can also block you.",privacyTitle:"Privacy & terms",privacyDesc:"No accounts; no name, number or email is collected. Chats are deleted when they end and no history is kept. If you report someone, only the report details (reason and time) are kept for safety review. The service is provided as-is; users are responsible for their own behaviour. Nothing illegal under Bangladeshi law. In an emergency call 999.",aboutDesc:"Anonymous district-based chat for people across all 64 districts of Bangladesh.",developer:"Developer",brand:"Brand",navHome:"Home",navGuide:"Guide",navSafety:"Safety",navAbout:"About",ageTitle:"Age check 🔞",ageDesc:"JelaAdda is only for people aged 18 or older. Never share personal information with strangers.",ageCheck:"I am 18+ and I will follow the rules",ageGo:"Continue",reportTitle:"Report ⚠",reportDesc:"Choose why you are reporting. Sending a report ends this chat.",reportReason:"Reason",rAbuse:"Abuse / harassment",rSexual:"Sexual behaviour",rScam:"Scam / asking for money",rSpam:"Spam / links",rOther:"Other",reportSend:"Send report",mood:"Today's mood 😊",moodPref:"Prefer matching same mood first",boardTitle:"🏆 District activity board",statOnline:"🟢 Online now",statWaiting:"⏳ Waiting",statChats:"💬 Active chats",statPeak:"📈 Today's peak",boardSearch:"Search a district's live count…",divisionTitle:"🗺️ Online by division",icebreaker:"🎲 Icebreaker question",chip64:"📍 64 districts",chipNoSignup:"🔒 No signup",chipGroup:"👥 Group adda",chipFav:"⭐ Favourites",chipBadge:"🏅 Badges",moreOptions:"🎯 Interests & mood (optional)",groupTitle:"District group adda",groupDesc:"Chat together with everyone from your district",favTitle:"⭐ Favourite people",favDesc:"Reconnect with that person using a code",boardMore:"📍 Live district & division counts",leaveGroup:"Leave group ✕",badgeTitle:"🏅 My badges & level",badgeNote:"Polite chatting raises your level; warnings lower it. Counters stay on your phone.",favHow:"During a chat both of you see the same reconnect code. Keep it, and later both enter the code to chat again.",reconnectLabel:"Enter reconnect code",reconnectGo:"Reconnect",backHome:"← Home",saveFav:"⭐ Save favourite",endTitle:"Chat ended 👋",endDesc:"Liked this person? Save them as a favourite — later you can chat again with the reconnect code. Your partner saw the same code.",favNickname:"Nickname (stays only on your phone)"}
+bn:{tagline:"নিজের জেলার মানুষের সাথে অ্যানোনিমাস আড্ডা",homeTitle:"কার সাথে আড্ডা দেবে?",homeDesc:"নিজের জেলা বেছে নাও — সেই জেলার অজানা একজনের সাথে টেক্সট চ্যাট হবে। সাইনআপ নেই, নাম নেই, চ্যাট ছাড়লেই মুছে যাবে। নিজের জেলায় ৩০ সেকেন্ডে কেউ না পেলে সারা দেশ থেকে ম্যাচ হবে।",yourDistrict:"তোমার জেলা",searchDistrict:"জেলা খুঁজো… যেমন: ঢাকা / Dhaka",interests:"আগ্রহ (ঐচ্ছিক)",start:"🚀 Get Start — আড্ডা শুরু",rulesLine:"শুরু করলেই নিয়ম মেনে নিচ্ছো — হয়রানি করলে সতর্কবার্তা, ৩ বার হলে ব্লক। নাম/নম্বর/OTP কাউকে দিও না।",geoBtn:"📍 আমার জেলা খুঁজো",geoPrivacy:"লোকেশন শুধু তোমার জেলা বের করতে ব্যবহার হয় — সঠিক অবস্থান কোথাও পাঠানো বা রাখা হয় না।",howTitle:"কীভাবে কাজ করে",how1:"জেলা বেছে \"আড্ডা শুরু করো\" চাপো",how2:"একই জেলার অপেক্ষমাণ আরেকজনের সাথে ম্যাচ হবে",how3:"৩০ সেকেন্ডে নিজের জেলায় কেউ না পেলে সারা দেশ থেকে ম্যাচ",how4:"\"পরের জন\" চাপলে নতুন মানুষ, \"শেষ\" চাপলে চ্যাট মুছে যাবে",cancel:"বাতিল করো",typeMsg:"মেসেজ লিখো…",next:"পরের জন ⏭",report:"রিপোর্ট ⚠",end:"শেষ ✕",guideTitle:"আসল চ্যাট চালু করার গাইড (Firebase)",guideDesc:"GitHub Pages শুধু ওয়েবসাইট দেখাতে পারে — আসল মানুষের সাথে ম্যাচ করতে ফ্রি Firebase Realtime Database লাগবে। যতক্ষণ সেটা যোগ না হচ্ছে, অ্যাপ ডেমো মোডে চলবে।",g1:"console.firebase.google.com-এ ফ্রি প্রজেক্ট বানাও",g2:"Realtime Database তৈরি করো (locked mode)",g3:"Project settings → Web app যোগ করে config কপি করো",g4:"index.html-এর FIREBASE_CONFIG-এ config বসাও",g5:"নিচের Rules Database → Rules-এ বসিয়ে Publish করো",safetyTitle:"নিরাপত্তা ও নিয়ম",s1:"বয়স ১৮+ না হলে ব্যবহার করো না",s2:"নিজের আসল নাম, ফোন নম্বর, ঠিকানা, ছবি, OTP বা পাসওয়ার্ড কাউকে দিও না",s3:"টাকা চাইলে বা লিংক পাঠালে সাবধান — প্রতারণা হতে পারে",s4:"খারাপ ব্যবহার হলে রিপোর্ট করে \"পরের জন\" চাপো",s5:"গালি/অশ্লীল কথা ফিল্টার করা হয়, বারবার করলে ব্লক হতে পারো",s6:"⚠️ হয়রানি করলে সতর্কবার্তা আসবে — ৩ বার সতর্ক হলে চ্যাট বন্ধ ও ১ ঘণ্টা ব্লক, আবার হলে ২৪ ঘণ্টা ব্লক। ৩ জন আলাদা মানুষ রিপোর্ট করলেও ব্লক হতে পারে।",privacyTitle:"প্রাইভেসি ও শর্ত",privacyDesc:"কোনো অ্যাকাউন্ট নেই, নাম/নম্বর/ইমেইল নেওয়া হয় না। চ্যাট শেষ করলে কথোপকথন মুছে যায়, হিস্ট্রি রাখা হয় না। রিপোর্ট করা হলে শুধু রিপোর্টের তথ্য (কারণ ও সময়) নিরাপত্তা যাচাইয়ের জন্য রাখা হয়। এই সেবা যেমন আছে তেমনই দেওয়া হয়; অন্যের আচরণের দায় ব্যবহারকারীর নিজের। বাংলাদেশের আইন অনুযায়ী অবৈধ কিছু করা যাবে না। জরুরি প্রয়োজনে ৯৯৯-এ কল করো।",aboutDesc:"বাংলাদেশের ৬৪ জেলার মানুষের জন্য অ্যানোনিমাস জেলা-ভিত্তিক আড্ডা।",developer:"ডেভেলপার",brand:"ব্র্যান্ড",navHome:"হোম",navGuide:"গাইড",navSafety:"নিরাপত্তা",navAbout:"সম্পর্কে",ageTitle:"বয়স যাচাই 🔞",ageDesc:"JelaAdda শুধু ১৮ বছর বা তার বেশি বয়সীদের জন্য। অজানা মানুষের সাথে চ্যাটে নিজের ব্যক্তিগত তথ্য দিও না।",ageCheck:"আমার বয়স ১৮+ এবং আমি নিয়ম মেনে চলবো",ageGo:"এগিয়ে যাও",reportTitle:"রিপোর্ট করো ⚠",reportDesc:"কেন রিপোর্ট করছো বেছে নাও। রিপোর্ট পাঠালে এই চ্যাট শেষ হয়ে যাবে।",reportReason:"কারণ",rAbuse:"গালি / হয়রানি",rSexual:"অশ্লীল আচরণ",rScam:"প্রতারণা / টাকা চাওয়া",rSpam:"স্প্যাম / লিংক",rOther:"অন্যান্য",reportSend:"রিপোর্ট পাঠাও",mood:"আজকের মুড 😊",moodPref:"একই মুডের মানুষকে আগে ম্যাচ করো",boardTitle:"🏆 জেলা অ্যাক্টিভিটি বোর্ড",statOnline:"🟢 এখন অনলাইন",statWaiting:"⏳ অপেক্ষমাণ",statChats:"💬 চলমান চ্যাট",statPeak:"📈 আজকের সর্বোচ্চ",boardSearch:"জেলার লাইভ সংখ্যা খুঁজো…",divisionTitle:"🗺️ বিভাগ অনুযায়ী অনলাইন",icebreaker:"🎲 আইসব্রেকার প্রশ্ন",chip64:"📍 ৬৪ জেলা",chipNoSignup:"🔒 সাইনআপ নেই",chipGroup:"👥 গ্রুপ আড্ডা",chipFav:"⭐ ফেভারিট",chipBadge:"🏅 ব্যাজ",moreOptions:"🎯 আগ্রহ ও মুড (ঐচ্ছিক)",groupTitle:"জেলার গ্রুপ আড্ডা",groupDesc:"নিজের জেলার সবার সাথে একসাথে আড্ডা",favTitle:"⭐ ফেভারিট মানুষ",favDesc:"কোড দিয়ে আবার সেই মানুষটার সাথে আড্ডা",boardMore:"📍 জেলা ও বিভাগের লাইভ সংখ্যা",leaveGroup:"গ্রুপ ছাড়ো ✕",badgeTitle:"🏅 আমার ব্যাজ ও লেভেল",badgeNote:"ভদ্রভাবে আড্ডা দিলে লেভেল বাড়ে, সতর্কবার্তা পেলে কমে। হিসাব তোমার ফোনেই থাকে।",favHow:"চ্যাটের সময় দুজনেই একই রিকানেক্ট কোড দেখতে পাও। কোডটা রেখে দিলে পরে দুজনে কোড বসিয়ে আবার আড্ডা দিতে পারবে।",reconnectLabel:"রিকানেক্ট কোড বসাও",reconnectGo:"আবার আড্ডা",backHome:"← হোম",saveFav:"⭐ ফেভারিটে রাখো",endTitle:"আড্ডা শেষ 👋",endDesc:"মানুষটা ভালো লেগেছে? ফেভারিটে রেখে দাও — পরে রিকানেক্ট কোড দিয়ে আবার আড্ডা দিতে পারবে। কোডটা অপর পাশের জনও দেখেছে।",favNickname:"ডাকনাম (শুধু তোমার ফোনে থাকবে)"},
+en:{tagline:"Anonymous chat with people from your district",homeTitle:"Who will you chat with?",homeDesc:"Pick your district — you'll text-chat with a stranger from that district. No signup, no name, chat deleted when you leave. If nobody from your district is found in 30 seconds, you match nationwide.",yourDistrict:"Your district",searchDistrict:"Search district… e.g. Dhaka / ঢাকা",interests:"Interests (optional)",start:"🚀 Get Start",rulesLine:"By starting you accept the rules — harassment gets a warning, 3 warnings = block. Never share your name, number or OTP.",geoBtn:"📍 Find my district",geoPrivacy:"Location is only used to find your district — your exact position is never sent or stored.",howTitle:"How it works",how1:"Pick a district and tap \"Start chatting\"",how2:"You match with someone waiting from the same district",how3:"No one from your district in 30 seconds? Nationwide match",how4:"\"Next\" for a new person, \"End\" deletes the chat",cancel:"Cancel",typeMsg:"Type a message…",next:"Next ⏭",report:"Report ⚠",end:"End ✕",guideTitle:"Enable real chat (Firebase guide)",guideDesc:"GitHub Pages can only serve the website — matching real people needs a free Firebase Realtime Database. Until it is connected, the app runs in demo mode.",g1:"Create a free project at console.firebase.google.com",g2:"Create a Realtime Database (locked mode)",g3:"Project settings → add a Web app and copy the config",g4:"Paste the config into FIREBASE_CONFIG in index.html",g5:"Paste the rules below into Database → Rules and Publish",safetyTitle:"Safety & rules",s1:"Do not use if you are under 18",s2:"Never share your real name, phone number, address, photos, OTP or password",s3:"Be careful if someone asks for money or sends links — it may be a scam",s4:"If someone misbehaves, report and tap \"Next\"",s5:"Abusive language is filtered; repeat offenders may be blocked",s6:"⚠️ Harassment triggers a warning — 3 warnings end the chat and block matching for 1 hour (repeat: 24 hours). Reports from 3 different partners can also block you.",privacyTitle:"Privacy & terms",privacyDesc:"No accounts; no name, number or email is collected. Chats are deleted when they end and no history is kept. If you report someone, only the report details (reason and time) are kept for safety review. The service is provided as-is; users are responsible for their own behaviour. Nothing illegal under Bangladeshi law. In an emergency call 999.",aboutDesc:"Anonymous district-based chat for people across all 64 districts of Bangladesh.",developer:"Developer",brand:"Brand",navHome:"Home",navGuide:"Guide",navSafety:"Safety",navAbout:"About",ageTitle:"Age check 🔞",ageDesc:"JelaAdda is only for people aged 18 or older. Never share personal information with strangers.",ageCheck:"I am 18+ and I will follow the rules",ageGo:"Continue",reportTitle:"Report ⚠",reportDesc:"Choose why you are reporting. Sending a report ends this chat.",reportReason:"Reason",rAbuse:"Abuse / harassment",rSexual:"Sexual behaviour",rScam:"Scam / asking for money",rSpam:"Spam / links",rOther:"Other",reportSend:"Send report",mood:"Today's mood 😊",moodPref:"Prefer matching same mood first",boardTitle:"🏆 District activity board",statOnline:"🟢 Online now",statWaiting:"⏳ Waiting",statChats:"💬 Active chats",statPeak:"📈 Today's peak",boardSearch:"Search a district's live count…",divisionTitle:"🗺️ Online by division",icebreaker:"🎲 Icebreaker question",chip64:"📍 64 districts",chipNoSignup:"🔒 No signup",chipGroup:"👥 Group adda",chipFav:"⭐ Favourites",chipBadge:"🏅 Badges",moreOptions:"🎯 Interests & mood (optional)",groupTitle:"District group adda",groupDesc:"Chat together with everyone from your district",favTitle:"⭐ Favourite people",favDesc:"Reconnect with that person using a code",boardMore:"📍 Live district & division counts",leaveGroup:"Leave group ✕",badgeTitle:"🏅 My badges & level",badgeNote:"Polite chatting raises your level; warnings lower it. Counters stay on your phone.",favHow:"During a chat both of you see the same reconnect code. Keep it, and later both enter the code to chat again.",reconnectLabel:"Enter reconnect code",reconnectGo:"Reconnect",backHome:"← Home",saveFav:"⭐ Save favourite",endTitle:"Chat ended 👋",endDesc:"Liked this person? Save them as a favourite — later you can chat again with the reconnect code. Your partner saw the same code.",favNickname:"Nickname (stays only on your phone)"}
 };
 let lang = localStorage.getItem("jelaadda-lang") || "bn";
 let selectedDistrict = null, selectedInterests = new Set(), selectedMood = null;
@@ -859,17 +878,18 @@ function showView(v){
   window.scrollTo(0,0);
 }
 function selectDistrict(name){
-  selectedDistrict=name; countDistrictVisit(name);
+  selectedDistrict=name; if(name!==NATIONWIDE) countDistrictVisit(name);
   document.getElementById("startBtn").disabled=false;
   const sel=document.getElementById("topDistSelect"); if(sel) sel.value=name;
   const ht=document.getElementById("homeDistrictTitle");
-  if(ht) ht.textContent="📍 "+districtName(name);
+  if(ht) ht.textContent=(name===NATIONWIDE?"🌍 ":"📍 ")+districtName(name);
   renderDistricts(document.getElementById("distSearch").value);
   updatePresence(); renderLive();
 }
 function renderTopDistricts(){
   const sel=document.getElementById("topDistSelect"); if(!sel) return;
   sel.innerHTML='<option value="">'+(lang==="bn"?"📍 জেলা বেছে নাও":"📍 Choose district")+"</option>"+
+    '<option value="'+NATIONWIDE+'">'+(lang==="bn"?"🌍 সারা বাংলাদেশ":"🌍 Whole Bangladesh")+"</option>"+
     DISTRICTS.map(d=>'<option value="'+d[0]+'">'+(lang==="bn"?d[1]:d[0])+"</option>").join("");
   sel.value=selectedDistrict||"";
 }
@@ -910,8 +930,8 @@ function aggregateLive(presence,waiting,rooms){
   const divOf={}; DISTRICTS.forEach(d=>divOf[d[0]]=d[2]);
   const ensure=d=>{ if(!byDistrict[d]) byDistrict[d]={online:0,waiting:0}; return byDistrict[d]; };
   let totalOnline=0, waitingTotal=0;
-  Object.values(presence||{}).forEach(p=>{ totalOnline++; if(p&&p.district){ ensure(p.district).online++; const dv=divOf[p.district]; if(dv) byDivision[dv]=(byDivision[dv]||0)+1; } });
-  Object.values(waiting||{}).forEach(w=>{ if(w&&!w.roomId){ waitingTotal++; if(w.district) ensure(w.district).waiting++; } });
+  Object.values(presence||{}).forEach(p=>{ totalOnline++; if(p&&p.district&&divOf[p.district]){ ensure(p.district).online++; const dv=divOf[p.district]; byDivision[dv]=(byDivision[dv]||0)+1; } });
+  Object.values(waiting||{}).forEach(w=>{ if(w&&!w.roomId){ waitingTotal++; if(w.district&&divOf[w.district]) ensure(w.district).waiting++; } });
   const activeChats=Object.keys(rooms||{}).length;
   let topDistrict=null, topOnline=0;
   Object.entries(byDistrict).forEach(([d,v])=>{ if(v.online>topOnline){ topOnline=v.online; topDistrict=d; } });
@@ -938,7 +958,7 @@ function renderLive(){
     return;
   }
   const agg=aggregateLive(liveData.presence,liveData.waiting,liveData.rooms);
-  if(tc) tc.textContent=selectedDistrict?("🟢 "+fmtNum((agg.byDistrict[selectedDistrict]||{}).online||0)):"🟢 "+fmtNum(agg.totalOnline);
+  if(tc) tc.textContent=(selectedDistrict&&selectedDistrict!==NATIONWIDE)?("🟢 "+fmtNum((agg.byDistrict[selectedDistrict]||{}).online||0)):"🟢 "+fmtNum(agg.totalOnline);
   if(pill) pill.textContent = fmtNum(agg.totalOnline)+(lang==="bn"?" জন এখন অনলাইন":" online now");
   document.getElementById("statOnline").textContent=fmtNum(agg.totalOnline);
   document.getElementById("statWaiting").textContent=fmtNum(agg.waitingTotal);
@@ -965,7 +985,7 @@ function renderLive(){
 function updatePresence(){
   if(state.mode!=="live"||!db) return;
   const pres=db.ref("presence/"+uid);
-  pres.set({district:selectedDistrict||null,at:Date.now()});
+  pres.set({district:(selectedDistrict&&selectedDistrict!==NATIONWIDE)?selectedDistrict:null,at:Date.now()});
   pres.onDisconnect().remove();
 }
 let liveListenersOn=false;
@@ -1177,7 +1197,7 @@ function unblockUser(id){
     db.ref("blocklist/"+id).remove().then(()=>renderAdmin()).catch(()=>{});
   }
 }
-function districtName(en){ const d=DISTRICTS.find(x=>x[0]===en); return d ? (lang==="bn"?d[1]:d[0]) : en; }
+function districtName(en){ if(en===NATIONWIDE) return lang==="bn"?"সারা বাংলাদেশ":"Whole Bangladesh"; const d=DISTRICTS.find(x=>x[0]===en); return d ? (lang==="bn"?d[1]:d[0]) : en; }
 
 /* ---- safety: harassment detection + warnings + block (v1.6) ----
    Honest limit: a word filter cannot catch everything (new spellings, coded language).
@@ -1347,19 +1367,21 @@ function rateLimited(){
 function startChat(){
   ensureAudio();
   if(isBlocked()){ showBlocked(); return; }
-  if(!selectedDistrict) return;
+  if(!selectedDistrict) selectDistrict(NATIONWIDE);
   if(state.mode==="live"){ checkFirebaseBlock(blocked=>{ if(blocked){ showBlocked(); } else startChatInner(); }); return; }
   startChatInner();
 }
 function startChatInner(){
   if(isBlocked()){ showBlocked(); return; }
-  if(!selectedDistrict) return;
-  state.searching=true; state.nationwide=false; state.searchStarted=Date.now();
+  if(!selectedDistrict) selectDistrict(NATIONWIDE);
+  state.searching=true; state.nationwide=(selectedDistrict===NATIONWIDE); state.searchStarted=Date.now();
   showView("search");
-  document.getElementById("searchTitle").textContent = lang==="bn" ? districtName(selectedDistrict)+" জেলার কাউকে খুঁজছি…" : "Finding someone from "+districtName(selectedDistrict)+"…";
+  document.getElementById("searchTitle").textContent = state.nationwide
+    ? (lang==="bn"?"🌍 সারা বাংলাদেশ থেকে খুঁজছি…":"🌍 Finding someone from anywhere in Bangladesh…")
+    : (lang==="bn" ? districtName(selectedDistrict)+" জেলার কাউকে খুঁজছি…" : "Finding someone from "+districtName(selectedDistrict)+"…");
   document.getElementById("searchDesc").textContent = state.mode==="demo"
     ? (lang==="bn"?"ডেমো মোড — আসল মানুষ নয়, ডেমো সঙ্গী আসছে":"Demo mode — not a real person, a demo partner is coming")
-    : (lang==="bn"?"৩০ সেকেন্ডে নিজের জেলায় কেউ না পেলে সারা দেশ থেকে ম্যাচ হবে":"If nobody from your district in 30s, nationwide match");
+    : state.nationwide ? (lang==="bn"?"সারা দেশের যেকোনো জেলার মানুষের সাথে ম্যাচ হবে":"You will match with someone from any district") : (lang==="bn"?"৩০ সেকেন্ডে নিজের জেলায় কেউ না পেলে সারা দেশ থেকে ম্যাচ হবে":"If nobody from your district in 30s, nationwide match");
   const tick=setInterval(()=>{
     const s=Math.floor((Date.now()-state.searchStarted)/1000);
     document.getElementById("searchTimer").textContent=(lang==="bn"?"অপেক্ষা: ":"Waiting: ")+s+"s";
@@ -1374,10 +1396,10 @@ function startChatInner(){
       const demoMood=Math.floor(Math.random()*MOODS.length);
       const demoInts=[...selectedInterests].filter(()=>Math.random()<0.7);
       if(!demoInts.length && Math.random()<0.6) demoInts.push(Math.floor(Math.random()*INTERESTS.length));
-      beginChat(selectedDistrict,false,true,demoMood,demoInts);
+      beginChat(state.nationwide?DISTRICTS[Math.floor(Math.random()*DISTRICTS.length)][0]:selectedDistrict,state.nationwide,true,demoMood,demoInts);
     } }, 1800+Math.random()*1500));
   } else {
-    firebaseSearch(false);
+    firebaseSearch(state.nationwide);
   }
 }
 function clearTimers(){ state.timers.forEach(x=>{clearInterval(x);clearTimeout(x);}); state.timers=[]; }
@@ -2022,8 +2044,8 @@ const GROUP_DEMO_EN=[
 let groupDemoStep=0;
 function joinGroupAdda(){
   if(isBlocked()){ showBlocked(); return; }
-  if(!selectedDistrict){
-    alert(lang==="bn"?"আগে নিজের জেলা বেছে নাও, তারপর গ্রুপ আড্ডায় যোগ দাও।":"Pick your district first, then join the group adda.");
+  if(!selectedDistrict||selectedDistrict===NATIONWIDE){
+    alert(lang==="bn"?"গ্রুপ আড্ডার জন্য উপরে নিজের জেলা বেছে নাও (সারা বাংলাদেশ নয়)।":"For group adda pick your own district above (not Whole Bangladesh).");
     showView("home");
     document.getElementById("topDistSelect").focus();
     return;
@@ -2141,10 +2163,6 @@ function leaveGroup(silent){
 }
 
 
-/* ---- age gate ---- */
-document.getElementById("ageCheck").addEventListener("change",e=>{ document.getElementById("ageBtn").disabled=!e.target.checked; });
-function confirmAge(){ sessionStorage.setItem("jelaadda-age","1"); document.getElementById("ageModal").classList.remove("on"); }
-
 /* ---- init ---- */
 document.getElementById("distSearch").addEventListener("input",e=>renderDistricts(e.target.value));
 document.getElementById("topDistSelect").addEventListener("change",e=>{ if(e.target.value) selectDistrict(e.target.value); });
@@ -2168,7 +2186,6 @@ checkAdminHash();
   ["pointerup","pointerleave","pointercancel"].forEach(ev=>logo.addEventListener(ev,stop));
   logo.addEventListener("contextmenu",e=>e.preventDefault());
 })();
-if(!sessionStorage.getItem("jelaadda-age")) document.getElementById("ageModal").classList.add("on");
 
 /* ---- PWA service worker (self-updating) ---- */
 if("serviceWorker" in navigator){
