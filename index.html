@@ -157,6 +157,13 @@ a:hover{text-decoration:underline}
 .distcard .dwait{color:var(--mut);font-size:12px}
 .divrow{display:flex;justify-content:space-between;padding:7px 4px;border-bottom:1px solid #1c1c1c;font-size:13.5px;color:var(--mut)}
 .divrow b{color:#d4d4d4}
+/* v1.6 harassment warnings + block */
+.warnpill{display:none;background:#2a0a10;border:1px solid #7f1d2d;color:#fda4af;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800}
+.warnpill.on{display:inline-block}
+.blockedicon{font-size:54px;text-align:center;margin:10px 0}
+.blocktime{font-size:30px;font-weight:900;color:#fb7185;text-align:center;margin:12px 0}
+.unblockbtn{background:transparent;border:1px solid #14532d;color:#86efac;border-radius:999px;padding:6px 13px;font-weight:800;cursor:pointer;font-size:12.5px}
+.unblockbtn:hover{border-color:var(--grn)}
 /* v1.5 hidden admin */
 .admgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
 @media(min-width:560px){.admgrid{grid-template-columns:repeat(4,1fr)}}
@@ -253,6 +260,7 @@ a:hover{text-decoration:underline}
         <div style="font-weight:800" id="partnerTitle"></div>
         <div class="small" id="partnerSub"></div>
         <div class="chatmeta" id="chatMeta"></div>
+        <div style="margin-top:5px"><span class="warnpill" id="warnPill"></span></div>
       </div>
       <div class="metapill gold" id="chatTimer">⏱️ 0:00</div>
     </div>
@@ -294,7 +302,7 @@ a:hover{text-decoration:underline}
       <li><code>index.html</code>-এর <code>ADMIN_CONFIG.email</code>-এ সেই email বসাও, আর উপরের Rules-এ <code>PASTE_ADMIN_EMAIL</code> বদলে একই email বসিয়ে Publish করো।</li>
       <li>Admin খুলতে: সাইটের লিংকের শেষে <code>#admin</code> যোগ করো (যেমন <code>.../jelaadda/#admin</code>) অথবা লোগোতে লং-প্রেস করো। মেনুতে admin নেই, সাধারণ ব্যবহারকারী খুঁজে পাবে না।</li>
       <li>⚠️ সত্যি কথা: ডেমো মোডের PIN শুধু একটা লক-স্ক্রিন, আসল নিরাপত্তা নয় — ডিফল্ট PIN <code>1234</code> অবশ্যই বদলে নাও (<code>ADMIN_CONFIG.pin</code>)। আসল সুরক্ষা = Firebase Auth + Rules, যাতে stats/reports শুধু admin email-ই পড়তে পারে।</li>
-      <li>Admin-এ যা দেখবে: মোট visits, এখন online, waiting, চলমান chat, মোট messages, chats started, reports-এর তালিকা, জেলা/বিভাগ অনুযায়ী সংখ্যা, আজকের peak, শেষ ৭ দিনের chart। শুধু সংখ্যা গোনা হয় — chat-এর লেখা সংরক্ষণ করা হয় না (শুধু report)।</li>
+      <li>Admin-এ যা দেখবে: মোট visits, এখন online, waiting, চলমান chat, মোট messages, chats started, reports-এর তালিকা, warnings/blocks-এর সংখ্যা ও block list (unblock বাটনসহ), জেলা/বিভাগ অনুযায়ী সংখ্যা, আজকের peak, শেষ ৭ দিনের chart। শুধু সংখ্যা গোনা হয় — chat-এর লেখা সংরক্ষণ করা হয় না (শুধু report)।</li>
     </ul>
   </div>
 </section>
@@ -309,6 +317,7 @@ a:hover{text-decoration:underline}
       <li data-i18n="s3">টাকা চাইলে বা লিংক পাঠালে সাবধান — প্রতারণা হতে পারে</li>
       <li data-i18n="s4">খারাপ ব্যবহার হলে রিপোর্ট করে "পরের জন" চাপো</li>
       <li data-i18n="s5">গালি/অশ্লীল কথা ফিল্টার করা হয়, বারবার করলে ব্লক হতে পারো</li>
+      <li data-i18n="s6">⚠️ হয়রানি করলে সতর্কবার্তা আসবে — ৩ বার সতর্ক হলে চ্যাট বন্ধ ও ১ ঘণ্টা ব্লক, আবার হলে ২৪ ঘণ্টা ব্লক। ৩ জন আলাদা মানুষ রিপোর্ট করলেও ব্লক হতে পারে।</li>
     </ul>
   </div>
   <div class="card">
@@ -329,6 +338,19 @@ a:hover{text-decoration:underline}
       GitHub: <a href="https://github.com/NayonCodeX" target="_blank" rel="noopener">github.com/NayonCodeX</a><br>
       Facebook: <a href="https://www.facebook.com/NayonAhamedOfficial" target="_blank" rel="noopener">Nayon Ahamed</a>
     </p>
+  </div>
+</section>
+
+<!-- BLOCKED -->
+<section id="view-blocked" class="view">
+  <div class="card">
+    <div class="blockedicon">⛔</div>
+    <h2 class="center" id="blockedTitle">তুমি সাময়িকভাবে ব্লক</h2>
+    <p class="center" id="blockedDesc"></p>
+    <div class="blocktime" id="blockedRemaining">—</div>
+    <p class="small" id="blockedAppeal"></p>
+    <button class="btn ghost" onclick="showView('safety')" id="blockedSafetyBtn">নিরাপত্তা ও নিয়ম দেখো</button>
+    <button class="btn ghost" onclick="showView('home')" id="blockedHomeBtn">← হোম</button>
   </div>
 </section>
 
@@ -364,6 +386,8 @@ a:hover{text-decoration:underline}
         <div class="statcard"><div class="num" id="admChatsStarted">—</div><div class="lbl">🤝 Chats started</div></div>
         <div class="statcard"><div class="num" id="admReports">—</div><div class="lbl">🚩 Reports</div></div>
         <div class="statcard"><div class="num" id="admPeak">—</div><div class="lbl">📈 Today's peak</div></div>
+        <div class="statcard"><div class="num" id="admWarnings">—</div><div class="lbl">⚠️ Warnings issued</div></div>
+        <div class="statcard"><div class="num" id="admBlocks">—</div><div class="lbl">⛔ Blocks issued</div></div>
       </div>
       <h3 style="margin:14px 0 4px;font-size:15px">📅 Last 7 days — visits (green) / messages (gold)</h3>
       <div class="chart" id="admChart"></div>
@@ -377,6 +401,11 @@ a:hover{text-decoration:underline}
       <div id="admDivisionBox"></div>
     </div>
     <div class="card">
+      <h2>⛔ Block list / moderation</h2>
+      <p class="small">3 warnings = block (1h, repeat 24h). 3 reports from different partners = block for review. Unblock removes the Firebase blocklist entry (live) or the local demo block.</p>
+      <div id="admBlockBox"></div>
+    </div>
+    <div class="card">
       <h2>🚩 Reports</h2>
       <div id="admReportBox"></div>
       <button class="btn ghost" onclick="adminLogout()">Logout</button>
@@ -387,7 +416,7 @@ a:hover{text-decoration:underline}
 
 <footer>
   JelaAdda • Nayon Ahamed (NayonCodeX)<br>
-  <span id="versionLabel">🔄 Version v1.5.0</span>
+  <span id="versionLabel">🔄 Version v1.6.0</span>
 </footer>
 </div>
 
@@ -426,6 +455,15 @@ a:hover{text-decoration:underline}
   </div>
 </div>
 
+<!-- HARASSMENT WARNING -->
+<div class="modal" id="warnModal">
+  <div class="box">
+    <h2 id="warnModalTitle">⚠️ সতর্কবার্তা</h2>
+    <p id="warnModalBody"></p>
+    <button class="btn" onclick="closeWarnModal()" id="warnModalBtn">বুঝেছি</button>
+  </div>
+</div>
+
 <script>
 "use strict";
 /* ============ FIREBASE CONFIG — Master: paste your free Firebase config here ============
@@ -455,6 +493,8 @@ const DB_RULES = {
     rooms:   { ".read": true, ".write": true },
     presence:{ ".read": true, ".write": true },
     reports: { ".read": ADMIN_RULE, ".write": true },
+    blocklist: { ".read": true, ".write": true },
+    reportCounts: { ".read": true, ".write": true },
     stats:   { ".read": ADMIN_RULE, ".write": true,
                peak: { ".read": true } }
   }
@@ -493,12 +533,12 @@ function computeMatchPct(mine, theirs){
 }
 
 const I18N = {
-bn:{tagline:"নিজের জেলার মানুষের সাথে অ্যানোনিমাস আড্ডা",homeTitle:"কার সাথে আড্ডা দেবে?",homeDesc:"নিজের জেলা বেছে নাও — সেই জেলার অজানা একজনের সাথে টেক্সট চ্যাট হবে। সাইনআপ নেই, নাম নেই, চ্যাট ছাড়লেই মুছে যাবে। নিজের জেলায় ৩০ সেকেন্ডে কেউ না পেলে সারা দেশ থেকে ম্যাচ হবে।",yourDistrict:"তোমার জেলা",searchDistrict:"জেলা খুঁজো… যেমন: ঢাকা / Dhaka",interests:"আগ্রহ (ঐচ্ছিক)",start:"আড্ডা শুরু করো",ageNote:"শুধু ১৮+ বয়সীদের জন্য। নিজের নাম, নম্বর, ঠিকানা বা OTP কাউকে দিও না।",howTitle:"কীভাবে কাজ করে",how1:"জেলা বেছে \"আড্ডা শুরু করো\" চাপো",how2:"একই জেলার অপেক্ষমাণ আরেকজনের সাথে ম্যাচ হবে",how3:"৩০ সেকেন্ডে নিজের জেলায় কেউ না পেলে সারা দেশ থেকে ম্যাচ",how4:"\"পরের জন\" চাপলে নতুন মানুষ, \"শেষ\" চাপলে চ্যাট মুছে যাবে",cancel:"বাতিল করো",typeMsg:"মেসেজ লিখো…",next:"পরের জন ⏭",report:"রিপোর্ট ⚠",end:"শেষ ✕",guideTitle:"আসল চ্যাট চালু করার গাইড (Firebase)",guideDesc:"GitHub Pages শুধু ওয়েবসাইট দেখাতে পারে — আসল মানুষের সাথে ম্যাচ করতে ফ্রি Firebase Realtime Database লাগবে। যতক্ষণ সেটা যোগ না হচ্ছে, অ্যাপ ডেমো মোডে চলবে।",g1:"console.firebase.google.com-এ ফ্রি প্রজেক্ট বানাও",g2:"Realtime Database তৈরি করো (locked mode)",g3:"Project settings → Web app যোগ করে config কপি করো",g4:"index.html-এর FIREBASE_CONFIG-এ config বসাও",g5:"নিচের Rules Database → Rules-এ বসিয়ে Publish করো",safetyTitle:"নিরাপত্তা ও নিয়ম",s1:"বয়স ১৮+ না হলে ব্যবহার করো না",s2:"নিজের আসল নাম, ফোন নম্বর, ঠিকানা, ছবি, OTP বা পাসওয়ার্ড কাউকে দিও না",s3:"টাকা চাইলে বা লিংক পাঠালে সাবধান — প্রতারণা হতে পারে",s4:"খারাপ ব্যবহার হলে রিপোর্ট করে \"পরের জন\" চাপো",s5:"গালি/অশ্লীল কথা ফিল্টার করা হয়, বারবার করলে ব্লক হতে পারো",privacyTitle:"প্রাইভেসি ও শর্ত",privacyDesc:"কোনো অ্যাকাউন্ট নেই, নাম/নম্বর/ইমেইল নেওয়া হয় না। চ্যাট শেষ করলে কথোপকথন মুছে যায়, হিস্ট্রি রাখা হয় না। রিপোর্ট করা হলে শুধু রিপোর্টের তথ্য (কারণ ও সময়) নিরাপত্তা যাচাইয়ের জন্য রাখা হয়। এই সেবা যেমন আছে তেমনই দেওয়া হয়; অন্যের আচরণের দায় ব্যবহারকারীর নিজের। বাংলাদেশের আইন অনুযায়ী অবৈধ কিছু করা যাবে না। জরুরি প্রয়োজনে ৯৯৯-এ কল করো।",aboutDesc:"বাংলাদেশের ৬৪ জেলার মানুষের জন্য অ্যানোনিমাস জেলা-ভিত্তিক আড্ডা।",developer:"ডেভেলপার",brand:"ব্র্যান্ড",navHome:"হোম",navGuide:"গাইড",navSafety:"নিরাপত্তা",navAbout:"সম্পর্কে",ageTitle:"বয়স যাচাই 🔞",ageDesc:"JelaAdda শুধু ১৮ বছর বা তার বেশি বয়সীদের জন্য। অজানা মানুষের সাথে চ্যাটে নিজের ব্যক্তিগত তথ্য দিও না।",ageCheck:"আমার বয়স ১৮+ এবং আমি নিয়ম মেনে চলবো",ageGo:"এগিয়ে যাও",reportTitle:"রিপোর্ট করো ⚠",reportDesc:"কেন রিপোর্ট করছো বেছে নাও। রিপোর্ট পাঠালে এই চ্যাট শেষ হয়ে যাবে।",reportReason:"কারণ",rAbuse:"গালি / হয়রানি",rSexual:"অশ্লীল আচরণ",rScam:"প্রতারণা / টাকা চাওয়া",rSpam:"স্প্যাম / লিংক",rOther:"অন্যান্য",reportSend:"রিপোর্ট পাঠাও",mood:"আজকের মুড 😊",moodPref:"একই মুডের মানুষকে আগে ম্যাচ করো",boardTitle:"🏆 জেলা অ্যাক্টিভিটি বোর্ড",statOnline:"🟢 এখন অনলাইন",statWaiting:"⏳ অপেক্ষমাণ",statChats:"💬 চলমান চ্যাট",statPeak:"📈 আজকের সর্বোচ্চ",boardSearch:"জেলার লাইভ সংখ্যা খুঁজো…",divisionTitle:"🗺️ বিভাগ অনুযায়ী অনলাইন",icebreaker:"🎲 আইসব্রেকার প্রশ্ন"},
-en:{tagline:"Anonymous chat with people from your district",homeTitle:"Who will you chat with?",homeDesc:"Pick your district — you'll text-chat with a stranger from that district. No signup, no name, chat deleted when you leave. If nobody from your district is found in 30 seconds, you match nationwide.",yourDistrict:"Your district",searchDistrict:"Search district… e.g. Dhaka / ঢাকা",interests:"Interests (optional)",start:"Start chatting",ageNote:"18+ only. Never share your name, number, address or OTP.",howTitle:"How it works",how1:"Pick a district and tap \"Start chatting\"",how2:"You match with someone waiting from the same district",how3:"No one from your district in 30 seconds? Nationwide match",how4:"\"Next\" for a new person, \"End\" deletes the chat",cancel:"Cancel",typeMsg:"Type a message…",next:"Next ⏭",report:"Report ⚠",end:"End ✕",guideTitle:"Enable real chat (Firebase guide)",guideDesc:"GitHub Pages can only serve the website — matching real people needs a free Firebase Realtime Database. Until it is connected, the app runs in demo mode.",g1:"Create a free project at console.firebase.google.com",g2:"Create a Realtime Database (locked mode)",g3:"Project settings → add a Web app and copy the config",g4:"Paste the config into FIREBASE_CONFIG in index.html",g5:"Paste the rules below into Database → Rules and Publish",safetyTitle:"Safety & rules",s1:"Do not use if you are under 18",s2:"Never share your real name, phone number, address, photos, OTP or password",s3:"Be careful if someone asks for money or sends links — it may be a scam",s4:"If someone misbehaves, report and tap \"Next\"",s5:"Abusive language is filtered; repeat offenders may be blocked",privacyTitle:"Privacy & terms",privacyDesc:"No accounts; no name, number or email is collected. Chats are deleted when they end and no history is kept. If you report someone, only the report details (reason and time) are kept for safety review. The service is provided as-is; users are responsible for their own behaviour. Nothing illegal under Bangladeshi law. In an emergency call 999.",aboutDesc:"Anonymous district-based chat for people across all 64 districts of Bangladesh.",developer:"Developer",brand:"Brand",navHome:"Home",navGuide:"Guide",navSafety:"Safety",navAbout:"About",ageTitle:"Age check 🔞",ageDesc:"JelaAdda is only for people aged 18 or older. Never share personal information with strangers.",ageCheck:"I am 18+ and I will follow the rules",ageGo:"Continue",reportTitle:"Report ⚠",reportDesc:"Choose why you are reporting. Sending a report ends this chat.",reportReason:"Reason",rAbuse:"Abuse / harassment",rSexual:"Sexual behaviour",rScam:"Scam / asking for money",rSpam:"Spam / links",rOther:"Other",reportSend:"Send report",mood:"Today's mood 😊",moodPref:"Prefer matching same mood first",boardTitle:"🏆 District activity board",statOnline:"🟢 Online now",statWaiting:"⏳ Waiting",statChats:"💬 Active chats",statPeak:"📈 Today's peak",boardSearch:"Search a district's live count…",divisionTitle:"🗺️ Online by division",icebreaker:"🎲 Icebreaker question"}
+bn:{tagline:"নিজের জেলার মানুষের সাথে অ্যানোনিমাস আড্ডা",homeTitle:"কার সাথে আড্ডা দেবে?",homeDesc:"নিজের জেলা বেছে নাও — সেই জেলার অজানা একজনের সাথে টেক্সট চ্যাট হবে। সাইনআপ নেই, নাম নেই, চ্যাট ছাড়লেই মুছে যাবে। নিজের জেলায় ৩০ সেকেন্ডে কেউ না পেলে সারা দেশ থেকে ম্যাচ হবে।",yourDistrict:"তোমার জেলা",searchDistrict:"জেলা খুঁজো… যেমন: ঢাকা / Dhaka",interests:"আগ্রহ (ঐচ্ছিক)",start:"আড্ডা শুরু করো",ageNote:"শুধু ১৮+ বয়সীদের জন্য। নিজের নাম, নম্বর, ঠিকানা বা OTP কাউকে দিও না।",howTitle:"কীভাবে কাজ করে",how1:"জেলা বেছে \"আড্ডা শুরু করো\" চাপো",how2:"একই জেলার অপেক্ষমাণ আরেকজনের সাথে ম্যাচ হবে",how3:"৩০ সেকেন্ডে নিজের জেলায় কেউ না পেলে সারা দেশ থেকে ম্যাচ",how4:"\"পরের জন\" চাপলে নতুন মানুষ, \"শেষ\" চাপলে চ্যাট মুছে যাবে",cancel:"বাতিল করো",typeMsg:"মেসেজ লিখো…",next:"পরের জন ⏭",report:"রিপোর্ট ⚠",end:"শেষ ✕",guideTitle:"আসল চ্যাট চালু করার গাইড (Firebase)",guideDesc:"GitHub Pages শুধু ওয়েবসাইট দেখাতে পারে — আসল মানুষের সাথে ম্যাচ করতে ফ্রি Firebase Realtime Database লাগবে। যতক্ষণ সেটা যোগ না হচ্ছে, অ্যাপ ডেমো মোডে চলবে।",g1:"console.firebase.google.com-এ ফ্রি প্রজেক্ট বানাও",g2:"Realtime Database তৈরি করো (locked mode)",g3:"Project settings → Web app যোগ করে config কপি করো",g4:"index.html-এর FIREBASE_CONFIG-এ config বসাও",g5:"নিচের Rules Database → Rules-এ বসিয়ে Publish করো",safetyTitle:"নিরাপত্তা ও নিয়ম",s1:"বয়স ১৮+ না হলে ব্যবহার করো না",s2:"নিজের আসল নাম, ফোন নম্বর, ঠিকানা, ছবি, OTP বা পাসওয়ার্ড কাউকে দিও না",s3:"টাকা চাইলে বা লিংক পাঠালে সাবধান — প্রতারণা হতে পারে",s4:"খারাপ ব্যবহার হলে রিপোর্ট করে \"পরের জন\" চাপো",s5:"গালি/অশ্লীল কথা ফিল্টার করা হয়, বারবার করলে ব্লক হতে পারো",s6:"⚠️ হয়রানি করলে সতর্কবার্তা আসবে — ৩ বার সতর্ক হলে চ্যাট বন্ধ ও ১ ঘণ্টা ব্লক, আবার হলে ২৪ ঘণ্টা ব্লক। ৩ জন আলাদা মানুষ রিপোর্ট করলেও ব্লক হতে পারে।",privacyTitle:"প্রাইভেসি ও শর্ত",privacyDesc:"কোনো অ্যাকাউন্ট নেই, নাম/নম্বর/ইমেইল নেওয়া হয় না। চ্যাট শেষ করলে কথোপকথন মুছে যায়, হিস্ট্রি রাখা হয় না। রিপোর্ট করা হলে শুধু রিপোর্টের তথ্য (কারণ ও সময়) নিরাপত্তা যাচাইয়ের জন্য রাখা হয়। এই সেবা যেমন আছে তেমনই দেওয়া হয়; অন্যের আচরণের দায় ব্যবহারকারীর নিজের। বাংলাদেশের আইন অনুযায়ী অবৈধ কিছু করা যাবে না। জরুরি প্রয়োজনে ৯৯৯-এ কল করো।",aboutDesc:"বাংলাদেশের ৬৪ জেলার মানুষের জন্য অ্যানোনিমাস জেলা-ভিত্তিক আড্ডা।",developer:"ডেভেলপার",brand:"ব্র্যান্ড",navHome:"হোম",navGuide:"গাইড",navSafety:"নিরাপত্তা",navAbout:"সম্পর্কে",ageTitle:"বয়স যাচাই 🔞",ageDesc:"JelaAdda শুধু ১৮ বছর বা তার বেশি বয়সীদের জন্য। অজানা মানুষের সাথে চ্যাটে নিজের ব্যক্তিগত তথ্য দিও না।",ageCheck:"আমার বয়স ১৮+ এবং আমি নিয়ম মেনে চলবো",ageGo:"এগিয়ে যাও",reportTitle:"রিপোর্ট করো ⚠",reportDesc:"কেন রিপোর্ট করছো বেছে নাও। রিপোর্ট পাঠালে এই চ্যাট শেষ হয়ে যাবে।",reportReason:"কারণ",rAbuse:"গালি / হয়রানি",rSexual:"অশ্লীল আচরণ",rScam:"প্রতারণা / টাকা চাওয়া",rSpam:"স্প্যাম / লিংক",rOther:"অন্যান্য",reportSend:"রিপোর্ট পাঠাও",mood:"আজকের মুড 😊",moodPref:"একই মুডের মানুষকে আগে ম্যাচ করো",boardTitle:"🏆 জেলা অ্যাক্টিভিটি বোর্ড",statOnline:"🟢 এখন অনলাইন",statWaiting:"⏳ অপেক্ষমাণ",statChats:"💬 চলমান চ্যাট",statPeak:"📈 আজকের সর্বোচ্চ",boardSearch:"জেলার লাইভ সংখ্যা খুঁজো…",divisionTitle:"🗺️ বিভাগ অনুযায়ী অনলাইন",icebreaker:"🎲 আইসব্রেকার প্রশ্ন"},
+en:{tagline:"Anonymous chat with people from your district",homeTitle:"Who will you chat with?",homeDesc:"Pick your district — you'll text-chat with a stranger from that district. No signup, no name, chat deleted when you leave. If nobody from your district is found in 30 seconds, you match nationwide.",yourDistrict:"Your district",searchDistrict:"Search district… e.g. Dhaka / ঢাকা",interests:"Interests (optional)",start:"Start chatting",ageNote:"18+ only. Never share your name, number, address or OTP.",howTitle:"How it works",how1:"Pick a district and tap \"Start chatting\"",how2:"You match with someone waiting from the same district",how3:"No one from your district in 30 seconds? Nationwide match",how4:"\"Next\" for a new person, \"End\" deletes the chat",cancel:"Cancel",typeMsg:"Type a message…",next:"Next ⏭",report:"Report ⚠",end:"End ✕",guideTitle:"Enable real chat (Firebase guide)",guideDesc:"GitHub Pages can only serve the website — matching real people needs a free Firebase Realtime Database. Until it is connected, the app runs in demo mode.",g1:"Create a free project at console.firebase.google.com",g2:"Create a Realtime Database (locked mode)",g3:"Project settings → add a Web app and copy the config",g4:"Paste the config into FIREBASE_CONFIG in index.html",g5:"Paste the rules below into Database → Rules and Publish",safetyTitle:"Safety & rules",s1:"Do not use if you are under 18",s2:"Never share your real name, phone number, address, photos, OTP or password",s3:"Be careful if someone asks for money or sends links — it may be a scam",s4:"If someone misbehaves, report and tap \"Next\"",s5:"Abusive language is filtered; repeat offenders may be blocked",s6:"⚠️ Harassment triggers a warning — 3 warnings end the chat and block matching for 1 hour (repeat: 24 hours). Reports from 3 different partners can also block you.",privacyTitle:"Privacy & terms",privacyDesc:"No accounts; no name, number or email is collected. Chats are deleted when they end and no history is kept. If you report someone, only the report details (reason and time) are kept for safety review. The service is provided as-is; users are responsible for their own behaviour. Nothing illegal under Bangladeshi law. In an emergency call 999.",aboutDesc:"Anonymous district-based chat for people across all 64 districts of Bangladesh.",developer:"Developer",brand:"Brand",navHome:"Home",navGuide:"Guide",navSafety:"Safety",navAbout:"About",ageTitle:"Age check 🔞",ageDesc:"JelaAdda is only for people aged 18 or older. Never share personal information with strangers.",ageCheck:"I am 18+ and I will follow the rules",ageGo:"Continue",reportTitle:"Report ⚠",reportDesc:"Choose why you are reporting. Sending a report ends this chat.",reportReason:"Reason",rAbuse:"Abuse / harassment",rSexual:"Sexual behaviour",rScam:"Scam / asking for money",rSpam:"Spam / links",rOther:"Other",reportSend:"Send report",mood:"Today's mood 😊",moodPref:"Prefer matching same mood first",boardTitle:"🏆 District activity board",statOnline:"🟢 Online now",statWaiting:"⏳ Waiting",statChats:"💬 Active chats",statPeak:"📈 Today's peak",boardSearch:"Search a district's live count…",divisionTitle:"🗺️ Online by division",icebreaker:"🎲 Icebreaker question"}
 };
 let lang = localStorage.getItem("jelaadda-lang") || "bn";
 let selectedDistrict = null, selectedInterests = new Set(), selectedMood = null;
-let state = {mode: FIREBASE_READY ? "live" : "demo", searching:false, chatting:false, roomId:null, partnerDistrict:null, nationwide:false, searchStarted:0, timers:[], demoStep:0, lastSend:0, sendTimes:[], partnerMood:null, partnerInterests:[], chatStarted:0, chatTick:null, milestones:new Set(), msgSeq:0};
+let state = {mode: FIREBASE_READY ? "live" : "demo", searching:false, chatting:false, roomId:null, partnerDistrict:null, nationwide:false, searchStarted:0, timers:[], demoStep:0, lastSend:0, sendTimes:[], partnerMood:null, partnerInterests:[], chatStarted:0, chatTick:null, milestones:new Set(), msgSeq:0, partnerUid:null};
 const uid = "u" + Math.random().toString(36).slice(2,10) + Date.now().toString(36);
 let db = null;
 
@@ -518,7 +558,7 @@ function renderBanner(){
   else { b.className="live-banner"; b.id="modeBanner"; b.textContent = lang==="bn" ? "🟢 আসল চ্যাট চালু আছে" : "🟢 Real chat is live"; }
 }
 function showView(v){
-  ["home","search","chat","guide","safety","about","admin"].forEach(x=>document.getElementById("view-"+x).classList.toggle("on",x===v));
+  ["home","search","chat","guide","safety","about","admin","blocked"].forEach(x=>document.getElementById("view-"+x).classList.toggle("on",x===v));
   ["home","guide","safety","about"].forEach(x=>document.getElementById("nav-"+x).classList.toggle("on",x===v));
   window.scrollTo(0,0);
 }
@@ -656,7 +696,7 @@ function countDistrictVisit(d){
 function countMessage(){ bumpStat("stats/messages"); bumpStat("stats/daily/"+todayKey()+"/messages"); }
 function countChatStarted(){ bumpStat("stats/chatsStarted"); bumpStat("stats/daily/"+todayKey()+"/chats"); }
 
-let adminAuthed=false, adminData={stats:null,reports:null}, adminListenersOn=false;
+let adminAuthed=false, adminData={stats:null,reports:null,blocks:null}, adminListenersOn=false;
 function openAdmin(){
   showView("admin");
   const demo=state.mode==="demo";
@@ -714,6 +754,8 @@ function startAdminListeners(){
       ()=>{ adminData.stats=null; renderAdmin(); });
     db.ref("reports").on("value",snap=>{ adminData.reports=snap.val()||{}; renderAdmin(); },
       ()=>{ adminData.reports=null; renderAdmin(); });
+    db.ref("blocklist").on("value",snap=>{ adminData.blocks=snap.val()||{}; renderAdmin(); },
+      ()=>{ adminData.blocks=null; renderAdmin(); });
   });
 }
 function last7Days(){
@@ -740,6 +782,9 @@ function renderAdmin(){
   set("admMessages", typeof st.messages==="number"?st.messages:null);
   set("admChatsStarted", typeof st.chatsStarted==="number"?st.chatsStarted:null);
   set("admPeak", liveData.peak);
+  set("admWarnings", typeof st.warnings==="number"?st.warnings:null);
+  set("admBlocks", typeof st.blocks==="number"?st.blocks:null);
+  renderAdminBlocks();
   /* reports */
   let reports=[];
   if(demo){ try{ reports=JSON.parse(localStorage.getItem("jelaadda-reports")||"[]"); }catch(e){ reports=[]; } }
@@ -784,14 +829,185 @@ function renderAdmin(){
     }
   }
 }
+function renderAdminBlocks(){
+  const box=document.getElementById("admBlockBox"); if(!box) return;
+  const demo=state.mode==="demo";
+  if(demo){
+    const r=loadSafety();
+    const active=r.blockedUntil>Date.now();
+    const wEl=document.getElementById("admWarnings"), bEl=document.getElementById("admBlocks");
+    if(wEl) wEl.textContent=fmtNum(r.warnings||0)+" (local)";
+    if(bEl) bEl.textContent=fmtNum(r.blocks||0)+" (local)";
+    box.innerHTML = active
+      ? '<div class="repitem">⛔ <b>this device (demo local)</b> • '+String(r.blockReason||"warnings")+'<br><span class="small">until '+new Date(r.blockedUntil).toLocaleString()+' • demo local only</span><br><button class="unblockbtn" onclick="unblockUser(\'__local__\')">Unblock</button></div>'
+      : '<p class="small">'+(lang==="bn"?"ডেমো মোড — এই ডিভাইসে কোনো ব্লক নেই। আসল block list Firebase যোগ করলে আসবে।":"Demo mode — no block on this device. The real block list appears once Firebase is connected.")+"</p>";
+    return;
+  }
+  const blocks=adminData.blocks||{};
+  const rows=Object.entries(blocks).sort((a,b)=>(b[1].until||0)-(a[1].until||0));
+  box.innerHTML = rows.length
+    ? rows.map(([id,v])=>{
+        const active=v.until>Date.now();
+        const safeId=String(id).replace(/[^a-zA-Z0-9_-]/g,"");
+        return '<div class="repitem">'+(active?"⛔":"✅")+' <b>'+safeId+'</b> • '+String(v.reason||"")+(v.reports?" • reports "+fmtNum(v.reports):"")
+          +'<br><span class="small">'+(active?"blocked until ":"expired ")+new Date(v.until||0).toLocaleString()+'</span>'
+          +(active?'<br><button class="unblockbtn" onclick="unblockUser(\''+safeId+'\')">Unblock</button>':"")+"</div>";
+      }).join("")
+    : '<p class="small">'+(lang==="bn"?"কোনো ব্লক নেই":"No blocks")+"</p>";
+}
+function unblockUser(id){
+  if(id==="__local__"){
+    const r=loadSafety(); r.blockedUntil=0; r.warnings=0; r.blockReason=""; saveSafety(r); renderAdmin(); return;
+  }
+  if(state.mode==="live"&&db&&adminAuthed){
+    db.ref("blocklist/"+id).remove().then(()=>renderAdmin()).catch(()=>{});
+  }
+}
 function districtName(en){ const d=DISTRICTS.find(x=>x[0]===en); return d ? (lang==="bn"?d[1]:d[0]) : en; }
 
-/* ---- safety: profanity filter + personal-info guard + rate limit ---- */
-const BAD_WORDS = ["fuck","shit","bitch","bastard","dick","pussy","porn","sex chat","nude","মাগী","খানকি","চুদ","বালের","শালা কুত্তা","হারামজাদা","বেশ্যা","ল্যাংটা","যৌন"];
+/* ---- safety: harassment detection + warnings + block (v1.6) ----
+   Honest limit: a word filter cannot catch everything (new spellings, coded language).
+   The report button remains essential. A local block can be bypassed by clearing
+   browser data; the Firebase blocklist + admin review make it stronger in live mode. */
+const BAD_WORDS = ["fuck","motherfucker","shit","bitch","slut","whore","bastard","asshole","dick","pussy","cunt","porn","nude","naked","horny","blowjob","handjob","rape",
+"মাগী","খানকি","চুদ","চোদ","বালের","শালা কুত্তা","হারামজাদা","বেশ্যা","ল্যাংটা","যৌন","মাদারচোদ","বানচোদ","খানকির","রান্ডি","পুটকি"];
+const HARASS_PATTERNS = [
+  {cat:"abuse", re:/\b(f+u+c+k+|motherfucker|bitch|slut|whore|bastard|asshole|cunt|dickhead)\b/i},
+  {cat:"abuse", re:/\b(magi|khanki|khankir|madarchod|banchod|chudir|chodna|randi|beshya|haramjada|putki)\b/i},
+  {cat:"abuse", re:/(মাগী|খানকি|মাদারচোদ|বানচোদ|বেশ্যা|হারামজাদা|শালা\s*কুত্তা|চুদ|চোদ|পুটকি|রান্ডি)/},
+  {cat:"sexual", re:/\b(send|give|show)\b[^.]{0,20}\b(nudes?|naked|pic|photo)\b/i},
+  {cat:"sexual", re:/\b(sex\s*chat|sex\s*kor|nude\s*pic|naked\s*pic|blowjob|handjob|horny|porn|rape)\b/i},
+  {cat:"sexual", re:/(নগ্ন|ল্যাংটা|যৌন\s*কথা|ছবি\s*পাঠাও.*(নগ্ন|খারাপ)|সেক্স\s*কর)/},
+  {cat:"threat", re:/\b(i\s*will\s*kill|kill\s*you|kill\s*yourself|kys|i\s*know\s*where\s*you\s*live|beat\s*you\s*up)\b/i},
+  {cat:"threat", re:/(মেরে\s*ফেলব|খুন\s*করব|মাইরা\s*ফালামু|ঠিকানা\s*দে.*মার|বাসায়\s*আসতেছি)/},
+  {cat:"harassment", re:/\b(stupid|idiot|loser|ugly|worthless)\b[^.]{0,15}\b(you|tumi|tui)\b/i}
+];
+function normalizeForDetect(s){
+  return String(s||"").toLowerCase()
+    .replace(/[@4]/g,"a").replace(/0/g,"o").replace(/[1!|]/g,"i").replace(/3/g,"e").replace(/\$/g,"s")
+    .replace(/[\s._\-*]+/g," ");
+}
+function detectHarassment(s){
+  const raw=String(s||""), norm=normalizeForDetect(raw);
+  const compact=norm.replace(/[^a-z\u0980-\u09FF]/g,"");
+  for(const p of HARASS_PATTERNS){ if(p.re.test(raw)||p.re.test(norm)) return {hit:true,category:p.cat}; }
+  const compactWords=["fuck","fack","motherfucker","bitch","khanki","madarchod","banchod","sexchat","nudepic"];
+  for(const w of compactWords){ if(compact.includes(w)) return {hit:true,category:"abuse"}; }
+  const f=filterText(raw);
+  return {hit:f.hit, category:f.hit?"abuse":null};
+}
 function filterText(s){
-  let out=s, hit=false;
+  let out=String(s||""), hit=false;
   BAD_WORDS.forEach(w=>{ const re=new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"); if(re.test(out)){hit=true; out=out.replace(re,"***");} });
   return {text:out, hit};
+}
+/* persistent device id + local safety record */
+const deviceId = (()=>{ let id=localStorage.getItem("jelaadda-device-id");
+  if(!id){ id="d"+Math.random().toString(36).slice(2,12)+Date.now().toString(36); localStorage.setItem("jelaadda-device-id",id); }
+  return id; })();
+const WARN_LIMIT=3, WARN_DECAY_MS=7*24*3600*1000;
+function loadSafety(){
+  let r={warnings:0,lastWarningAt:0,blocks:0,blockedUntil:0,blockReason:""};
+  try{ Object.assign(r,JSON.parse(localStorage.getItem("jelaadda-safety")||"{}")); }catch(e){}
+  if(r.warnings>0 && r.lastWarningAt && Date.now()-r.lastWarningAt>WARN_DECAY_MS && !(r.blockedUntil>Date.now())) r.warnings=0;
+  return r;
+}
+function saveSafety(r){ localStorage.setItem("jelaadda-safety",JSON.stringify(r)); renderWarnPill(); }
+function blockRemainingMs(){ const r=loadSafety(); return Math.max(0,(r.blockedUntil||0)-Date.now()); }
+function isBlocked(){ return blockRemainingMs()>0; }
+function blockDurationMs(priorBlocks){ return priorBlocks>=1 ? 24*3600*1000 : 3600*1000; }
+function applyBlock(reason){
+  const r=loadSafety();
+  const dur=blockDurationMs(r.blocks||0);
+  r.blocks=(r.blocks||0)+1; r.blockedUntil=Date.now()+dur; r.blockReason=reason||"warnings"; r.warnings=0;
+  saveSafety(r);
+  if(state.mode==="live"&&db){
+    db.ref("blocklist/"+deviceId).set({until:r.blockedUntil,reason:r.blockReason,blocks:r.blocks,at:Date.now()}).catch(()=>{});
+    bumpStat("stats/blocks");
+  }
+  return r;
+}
+function renderWarnPill(){
+  const el=document.getElementById("warnPill"); if(!el) return;
+  const r=loadSafety();
+  if(r.warnings>0){ el.className="warnpill on";
+    el.textContent="⚠️ "+(lang==="bn"?"সতর্কবার্তা ":"Warnings ")+fmtNum(r.warnings)+"/"+fmtNum(WARN_LIMIT);
+  } else { el.className="warnpill"; el.textContent=""; }
+}
+function closeWarnModal(){ document.getElementById("warnModal").classList.remove("on"); }
+let blockedTick=null;
+function fmtRemaining(ms){
+  const sec=Math.ceil(ms/1000), h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), ss=sec%60;
+  const f=n=>fmtNum(String(n).padStart(2,"0"));
+  return h>0 ? f(h)+":"+f(m)+":"+f(ss) : f(m)+":"+f(ss);
+}
+function showBlocked(){
+  const r=loadSafety();
+  document.getElementById("blockedTitle").textContent=lang==="bn"?"⛔ তুমি সাময়িকভাবে ব্লক":"⛔ You are temporarily blocked";
+  document.getElementById("blockedDesc").textContent=lang==="bn"
+    ? "বারবার হয়রানির সতর্কবার্তা / রিপোর্টের কারণে ম্যাচিং বন্ধ আছে। সময় শেষ হলে আবার আড্ডা দিতে পারবে — ভদ্রভাবে কথা বলো।"
+    : "Matching is paused after repeated harassment warnings / reports. You can chat again when the timer ends — please be polite.";
+  document.getElementById("blockedAppeal").innerHTML=lang==="bn"
+    ? "ভুল হয়েছে মনে হলে অ্যাপের Facebook পেজে জানাও: <a href=\"https://www.facebook.com/NayonAhamedOfficial\" target=\"_blank\" rel=\"noopener\">Nayon Ahamed</a>। জরুরি প্রয়োজনে ৯৯৯।"
+    : "If you believe this is a mistake, contact the app's Facebook page: <a href=\"https://www.facebook.com/NayonAhamedOfficial\" target=\"_blank\" rel=\"noopener\">Nayon Ahamed</a>. Emergency: 999.";
+  document.getElementById("blockedSafetyBtn").textContent=lang==="bn"?"নিরাপত্তা ও নিয়ম দেখো":"See safety & rules";
+  document.getElementById("blockedHomeBtn").textContent=lang==="bn"?"← হোম":"← Home";
+  showView("blocked");
+  clearInterval(blockedTick);
+  const tick=()=>{ const left=blockRemainingMs();
+    document.getElementById("blockedRemaining").textContent=left>0?fmtRemaining(left):"0:00";
+    if(left<=0){ clearInterval(blockedTick); renderWarnPill(); } };
+  tick(); blockedTick=setInterval(tick,1000);
+}
+/* returns true if this message triggered warning/block handling (message not sent) */
+function handleHarassment(text){
+  const det=detectHarassment(text);
+  if(!det.hit) return false;
+  const r=loadSafety();
+  r.warnings=(r.warnings||0)+1; r.lastWarningAt=Date.now(); saveSafety(r);
+  if(state.mode==="live"&&db) bumpStat("stats/warnings");
+  const n=r.warnings;
+  /* partner sees only a notice, never the abusive content */
+  if(state.mode==="live"&&db&&state.roomId){
+    db.ref("rooms/"+state.roomId+"/messages").push({from:uid,text:"",kind:"warning",count:n,at:Date.now()}).catch(()=>{});
+  }
+  if(n>=WARN_LIMIT){
+    const rec=applyBlock("warnings");
+    document.getElementById("warnModalTitle").textContent=lang==="bn"?"⛔ ব্লক করা হয়েছে":"⛔ You are blocked";
+    document.getElementById("warnModalBody").textContent=lang==="bn"
+      ? "৩ বার সতর্কবার্তার পর তোমার চ্যাট শেষ ও ম্যাচিং ব্লক করা হয়েছে। বাকি সময়: "+fmtRemaining(rec.blockedUntil-Date.now())+"।"
+      : "After 3 warnings your chat has ended and matching is blocked. Time remaining: "+fmtRemaining(rec.blockedUntil-Date.now())+".";
+    document.getElementById("warnModalBtn").textContent=lang==="bn"?"বুঝেছি":"Understood";
+    document.getElementById("warnModal").classList.add("on");
+    cleanupChat(); showBlocked();
+  } else {
+    const finalWarn=n===WARN_LIMIT-1;
+    document.getElementById("warnModalTitle").textContent="⚠️ "+(lang==="bn"?"সতর্কবার্তা ":"Warning ")+fmtNum(n)+"/"+fmtNum(WARN_LIMIT)+(finalWarn?(lang==="bn"?" — শেষ সতর্কবার্তা!":" — final warning!"):"");
+    document.getElementById("warnModalBody").textContent=lang==="bn"
+      ? "হয়রানিমূলক ভাষা ধরা পড়েছে, মেসেজটা পাঠানো হয়নি। আর "+fmtNum(WARN_LIMIT-n)+" বার হলে চ্যাট শেষ ও ব্লক হবে (প্রথমবার ১ ঘণ্টা, আবার হলে ২৪ ঘণ্টা)। ভদ্রভাবে আড্ডা দাও।"
+      : "Harassing language was detected and the message was not sent. "+(WARN_LIMIT-n)+" more warning(s) will end the chat and block matching (1 hour first time, 24 hours if repeated). Please chat politely.";
+    document.getElementById("warnModalBtn").textContent=lang==="bn"?"বুঝেছি":"Understood";
+    document.getElementById("warnModal").classList.add("on");
+    addMsg("sys","⚠️ "+(lang==="bn"?"তোমার মেসেজ আটকানো হয়েছে — সতর্কবার্তা ":"Your message was blocked — warning ")+fmtNum(n)+"/"+fmtNum(WARN_LIMIT));
+    if(state.mode==="demo") setTimeout(()=>{ if(state.chatting) addMsg("sys",lang==="bn"?"(ডেমো) অপর পাশের জন শুধু সতর্কবার্তার নোটিশ দেখবে, খারাপ লেখাটা নয়।":"(Demo) Your partner only sees a warning notice, never the abusive text."); },600);
+  }
+  return true;
+}
+function checkFirebaseBlock(cb){
+  if(state.mode!=="live"){ cb(isBlocked()); return; }
+  loadFirebase(()=>{
+    Promise.all([
+      db.ref("blocklist/"+deviceId).once("value").catch(()=>null),
+      db.ref("blocklist/"+uid).once("value").catch(()=>null)
+    ]).then(snaps=>{
+      let until=0, reason="";
+      snaps.forEach(snap=>{ const v=snap&&snap.val(); if(v&&v.until>until){ until=v.until; reason=v.reason||""; } });
+      if(until>Date.now()){
+        const r=loadSafety(); r.blockedUntil=Math.max(r.blockedUntil||0,until); r.blockReason=reason||r.blockReason; saveSafety(r);
+      }
+      cb(isBlocked());
+    }).catch(()=>cb(isBlocked()));
+  });
 }
 function personalInfoRisk(s){
   const digits = s.replace(/[\s-]/g,"");
@@ -809,6 +1025,13 @@ function rateLimited(){
 
 /* ---- matching ---- */
 function startChat(){
+  if(isBlocked()){ showBlocked(); return; }
+  if(!selectedDistrict) return;
+  if(state.mode==="live"){ checkFirebaseBlock(blocked=>{ if(blocked){ showBlocked(); } else startChatInner(); }); return; }
+  startChatInner();
+}
+function startChatInner(){
+  if(isBlocked()){ showBlocked(); return; }
   if(!selectedDistrict) return;
   state.searching=true; state.nationwide=false; state.searchStarted=Date.now();
   showView("search");
@@ -843,10 +1066,10 @@ function beginChat(partnerDistrict, nationwide, isDemo, partnerMood, partnerInte
   state.partnerMood = partnerMood==null?null:partnerMood;
   state.partnerInterests = partnerInterests||[];
   state.chatStarted=Date.now(); state.milestones=new Set();
-  state.searching=false; state.chatting=true; state.partnerDistrict=partnerDistrict; state.demoStep=0;
+  state.searching=false; state.chatting=true; state.partnerDistrict=partnerDistrict; state.demoStep=0; if(isDemo) state.partnerUid="demo-partner";
   clearTimers();
   document.getElementById("chatBox").innerHTML="";
-  document.getElementById("warnBox").style.display="none";
+  document.getElementById("warnBox").style.display="none"; renderWarnPill();
   document.getElementById("partnerTitle").textContent = isDemo
     ? (lang==="bn"?"ডেমো সঙ্গী (আসল মানুষ নয়)":"Demo partner (not a real person)")
     : (lang==="bn"?"অজানা বন্ধু":"Stranger friend");
@@ -940,6 +1163,7 @@ function sendMsg(){
     return;
   }
   warn.style.display="none";
+  if(handleHarassment(text)){ inp.value=""; return; }
   if(rateLimited()){
     warn.style.display="block";
     warn.textContent = lang==="bn"?"একটু ধীরে পাঠাও 🙏":"Please slow down a little 🙏";
@@ -967,7 +1191,7 @@ function icebreaker(){
 function nextPartner(){ cleanupChat(); startChat(); }
 function endChat(){ cleanupChat(); showView("home"); }
 function cleanupChat(){
-  state.chatting=false; showTyping(false); clearInterval(state.chatTick);
+  state.chatting=false; state.partnerUid=null; showTyping(false); clearInterval(state.chatTick);
   if(state.mode==="live") firebaseLeaveRoom();
   state.roomId=null;
 }
@@ -977,8 +1201,32 @@ function openReport(){ document.getElementById("reportModal").classList.add("on"
 function closeReport(){ document.getElementById("reportModal").classList.remove("on"); }
 function submitReport(){
   const reason=document.getElementById("reportReason").value;
-  const rec={reason, at:new Date().toISOString(), myDistrict:selectedDistrict, partnerDistrict:state.partnerDistrict, mode:state.mode};
-  if(state.mode==="live" && db){ db.ref("reports").push(rec).catch(()=>{}); }
+  const rec={reason, at:new Date().toISOString(), myDistrict:selectedDistrict, partnerDistrict:state.partnerDistrict, mode:state.mode, reporterUid:uid, reportedUid:state.partnerUid||null};
+  if(state.mode==="live" && db){
+    db.ref("reports").push(rec).catch(()=>{});
+    if(state.partnerUid && state.partnerUid!==uid){
+      const target=state.partnerUid;
+      db.ref("reportCounts/"+target).transaction(cur=>{
+        cur=cur||{reporters:{},count:0};
+        cur.reporters=cur.reporters||{};
+        cur.reporters[uid]=true;
+        cur.count=Object.keys(cur.reporters).length;
+        cur.updated=Date.now();
+        return cur;
+      }).then(res=>{
+        const v=res&&res.snapshot&&res.snapshot.val();
+        if(v && v.count>=3){
+          db.ref("blocklist/"+target).once("value").then(snap=>{
+            const existing=snap.val();
+            if(!existing || !(existing.until>Date.now())){
+              db.ref("blocklist/"+target).set({until:Date.now()+24*3600*1000,reason:"3-reports-review",reports:v.count,at:Date.now()}).catch(()=>{});
+              bumpStat("stats/blocks");
+            }
+          }).catch(()=>{});
+        }
+      }).catch(()=>{});
+    }
+  }
   else { const arr=JSON.parse(localStorage.getItem("jelaadda-reports")||"[]"); arr.push(rec); localStorage.setItem("jelaadda-reports",JSON.stringify(arr)); }
   closeReport(); cleanupChat(); showView("home");
   alert(lang==="bn"?"রিপোর্ট পাঠানো হয়েছে। ধন্যবাদ 🙏":"Report sent. Thank you 🙏");
@@ -1024,7 +1272,7 @@ function firebaseSearch(nationwide){
             countChatStarted();
             db.ref("rooms/"+roomId).set({a:uid,b:partner,districtA:selectedDistrict,districtB:all[partner].district,moodA:selectedMood,moodB:(all[partner].mood==null?null:all[partner].mood),interestsA:[...selectedInterests],interestsB:(all[partner].interests||[]),at:Date.now()});
             myRef.update({roomId});
-            joinRoom(roomId, all[partner].district, all[partner].district!==selectedDistrict, all[partner].mood, all[partner].interests);
+            state.partnerUid=partner; joinRoom(roomId, all[partner].district, all[partner].district!==selectedDistrict, all[partner].mood, all[partner].interests);
           } else firebaseWaitForRoom();
         });
       } else firebaseWaitForRoom();
@@ -1041,6 +1289,7 @@ function firebaseWaitForRoom(){
         const pd = r.a===uid ? r.districtB : r.districtA;
         const pm = r.a===uid ? r.moodB : r.moodA;
         const pi = r.a===uid ? r.interestsB : r.interestsA;
+        state.partnerUid = r.a===uid ? r.b : r.a;
         joinRoom(roomId, pd||selectedDistrict, pd && pd!==selectedDistrict, pm, pi);
       });
     }
@@ -1053,7 +1302,10 @@ function joinRoom(roomId, partnerDistrict, nationwide, partnerMood, partnerInter
   db.ref("rooms/"+roomId+"/messages").on("child_added",snap=>{
     const m=snap.val(); if(!m) return;
     if(m.kind==="icebreaker"){ if(m.from!==uid) addMsg("sys","🎲 "+String(m.text||"")); return; }
-    if(m.from!==uid){ showTyping(false); addMsg("them", filterText(String(m.text||"")).text, snap.key); }
+    if(m.kind==="warning"){ if(m.from!==uid) addMsg("sys","⚠️ "+(lang==="bn"?"অপর পাশের জনকে হয়রানির সতর্কবার্তা দেওয়া হয়েছে (":"Your partner received a harassment warning (")+fmtNum(m.count||1)+"/"+fmtNum(WARN_LIMIT)+")"); return; }
+    if(m.from!==uid){ showTyping(false); const raw=String(m.text||"");
+      if(detectHarassment(raw).hit){ addMsg("sys","⚠️ "+(lang==="bn"?"হয়রানিমূলক মেসেজ আটকানো হয়েছে। খারাপ লাগলে রিপোর্ট করো।":"A harassing message was blocked. Report if you feel unsafe.")); }
+      else addMsg("them", filterText(raw).text, snap.key); }
     else { const w=document.querySelectorAll('.msgwrap.me:not([data-synced])'); const last=w[w.length-1]; if(last){ last.dataset.mid=snap.key; last.dataset.synced="1"; } }
   });
   db.ref("rooms/"+roomId+"/reactions").on("child_added",snap=>{
@@ -1098,6 +1350,7 @@ document.getElementById("distSearch").addEventListener("input",e=>renderDistrict
 document.getElementById("boardSearch").addEventListener("input",renderLive);
 document.getElementById("rulesPre").textContent = JSON.stringify(DB_RULES,null,2);
 applyLang();
+renderWarnPill();
 startLiveListeners();
 function checkAdminHash(){ if(location.hash==="#admin") openAdmin(); }
 window.addEventListener("hashchange",checkAdminHash);
