@@ -8,11 +8,11 @@
 ![Offline](https://img.shields.io/badge/offline-shell-007a3d)
 ![Bangla](https://img.shields.io/badge/language-Bangla%20%2B%20English-ff3d5a)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-v1.0.0-gold)
+![Version](https://img.shields.io/badge/version-v1.1.0-gold)
 
 **🌐 Live Demo:** https://nayoncodex.github.io/jelaadda/
 
-**⬇️ Download:** https://github.com/NayonCodeX/jelaadda/releases/tag/v1.0.0
+**⬇️ Download:** https://github.com/NayonCodeX/jelaadda/releases/tag/v1.1.0
 
 </div>
 
@@ -37,6 +37,7 @@
 - ⌨️ **Typing indicator** in live mode
 - 🚦 **Rate limiting** against spam flooding
 - 🌐 **Bangla / English** one-tap toggle
+- 🌑 **Clean minimal dark theme** (v1.1.0) — near-black background, white typography, green accent, uncluttered centred hero and smooth chat bubbles
 - 📱 **Installable PWA** — add to home screen, offline shell, self-updating
 - 🔒 **No accounts, no history** — chats are deleted when they end
 
