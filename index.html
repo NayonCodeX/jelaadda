@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JelaAdda — জেলার মানুষের সাথে অ্যানোনিমাস আড্ডা | Anonymous District Chat Bangladesh</title>
+<meta name="description" content="JelaAdda by Nayon Ahamed (NayonCodeX) — anonymous text chat matched by your Bangladesh district. No signup, chats deleted when you leave. 64 districts, Bangla + English, installable PWA.">
+<meta name="theme-color" content="#06281c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#04150f;--bg2:#06281c;--card:#0a2e21;--card2:#0d3a2a;--line:#175c40;--txt:#eafff3;--mut:#9fd8bb;--grn:#00c853;--grn2:#00e676;--red:#ff3d5a;--gold:#ffd54f;--rad:18px}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:radial-gradient(900px 500px at 80% -10%,#0d5c3a55,transparent),radial-gradient(700px 400px at -10% 10%,#ff3d5a22,transparent),linear-gradient(180deg,var(--bg2),var(--bg));color:var(--txt);min-height:100dvh;padding-bottom:86px}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:12px;padding:10px 2px 16px}
+.logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--grn),#007a3d);display:grid;place-items:center;font-size:28px;box-shadow:0 8px 24px #00c85344;position:relative}
+.logo:after{content:"";position:absolute;right:8px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px #ffffff22}
+h1{font-size:28px;letter-spacing:.3px}h1 span{color:var(--grn2)}
+.tag{color:var(--mut);font-size:13px;margin-top:2px}
+.langbtn{margin-left:auto;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--rad);padding:18px;margin-bottom:14px;box-shadow:0 10px 30px #0006}
+.card h2{font-size:18px;margin-bottom:8px}.card p{color:var(--mut);line-height:1.6;font-size:14px}
+.demo-banner{background:linear-gradient(90deg,#5c4300,#7a5a00);border:1px solid var(--gold);color:#fff8e1;border-radius:14px;padding:12px 14px;font-weight:700;font-size:14px;margin-bottom:14px;line-height:1.5}
+.live-banner{background:linear-gradient(90deg,#003d22,#005c33);border:1px solid var(--grn);border-radius:14px;padding:12px 14px;font-weight:700;font-size:14px;margin-bottom:14px}
+label{font-size:13px;font-weight:700;color:var(--mut);display:block;margin:14px 0 6px}
+input[type=text],select,textarea{width:100%;background:#041f15;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:13px 14px;font-size:16px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--grn2)}
+.distlist{max-height:240px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:#041f15}
+.distitem{padding:12px 14px;cursor:pointer;border-bottom:1px solid #0d3a2a;display:flex;justify-content:space-between;gap:10px}
+.distitem:hover,.distitem.sel{background:#0d4a32}.distitem small{color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{border:1px solid var(--line);background:#041f15;color:var(--mut);padding:8px 13px;border-radius:999px;cursor:pointer;font-size:14px}
+.chip.on{background:var(--grn);color:#03240f;font-weight:800;border-color:var(--grn)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:800;cursor:pointer;margin-top:16px;background:linear-gradient(90deg,var(--grn),var(--grn2));color:#03240f;box-shadow:0 10px 26px #00c85344}
+.btn:active{transform:scale(.99)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);box-shadow:none}
+.btn.danger{background:linear-gradient(90deg,#c2183a,var(--red));color:#fff}
+.row{display:flex;gap:10px}.row .btn{margin-top:0}
+.small{font-size:12px;color:var(--mut);line-height:1.6}
+.view{display:none}.view.on{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;background:#041f15f2;backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:10px 2px 12px;font-size:12px;font-weight:700;cursor:pointer}
+nav button.on{color:var(--grn2)}nav .ic{display:block;font-size:21px;margin-bottom:2px}
+.chathead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--red),#ff7a59);display:grid;place-items:center;font-size:22px}
+.chatbox{height:52dvh;min-height:320px;overflow-y:auto;background:#03120c;border:1px solid var(--line);border-radius:var(--rad);padding:14px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:82%;padding:10px 14px;border-radius:16px;line-height:1.55;font-size:15px;word-break:break-word;white-space:pre-wrap}
+.msg.me{align-self:flex-end;background:linear-gradient(135deg,var(--grn),#009e57);color:#03240f;border-bottom-right-radius:4px;font-weight:600}
+.msg.them{align-self:flex-start;background:#123d2c;border-bottom-left-radius:4px}
+.msg.sys{align-self:center;background:transparent;color:var(--mut);font-size:12px;text-align:center;max-width:95%}
+.typing{align-self:flex-start;color:var(--mut);font-size:13px;padding:4px 8px}
+.sendrow{display:flex;gap:8px;margin-top:10px}
+.sendrow input{flex:1}
+.sendbtn{background:linear-gradient(135deg,var(--grn),var(--grn2));border:0;border-radius:12px;padding:0 20px;font-size:20px;cursor:pointer;color:#03240f;font-weight:900}
+.warn{background:#4a1020;border:1px solid var(--red);border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.55;margin-top:10px;display:none}
+.modal{position:fixed;inset:0;background:#000c;display:none;place-items:center;z-index:50;padding:18px}
+.modal.on{display:grid}
+.modal .box{background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:24px;max-width:440px;width:100%}
+.modal h2{margin-bottom:10px}.modal p{color:var(--mut);line-height:1.65;font-size:14px}
+.checkrow{display:flex;gap:10px;align-items:flex-start;margin:16px 0;font-size:14px;line-height:1.5}
+.checkrow input{width:22px;height:22px;accent-color:var(--grn);flex:none;margin-top:1px}
+ul{margin:8px 0 8px 20px;color:var(--mut);line-height:1.75;font-size:14px}
+code{background:#03120c;border:1px solid var(--line);border-radius:8px;padding:2px 7px;font-size:12px;color:var(--grn2);word-break:break-all}
+pre{background:#03120c;border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto;font-size:11px;line-height:1.5;color:#c8f7dc;margin-top:8px}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 4px;line-height:1.7}
+a{color:var(--grn2)}
+.spin{width:54px;height:54px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--grn2);margin:22px auto;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.center{text-align:center}
+.pill{display:inline-block;background:#041f15;border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12px;color:var(--mut);margin:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">💬</div>
+  <div>
+    <h1>Jela<span>Adda</span></h1>
+    <div class="tag" data-i18n="tagline">নিজের জেলার মানুষের সাথে অ্যানোনিমাস আড্ডা</div>
+  </div>
+  <button class="langbtn" id="langBtn" onclick="toggleLang()">EN</button>
+</header>
+
+<div id="modeBanner" class="demo-banner"></div>
+
+<!-- HOME -->
+<section id="view-home" class="view on">
+  <div class="card">
+    <h2 data-i18n="homeTitle">কার সাথে আড্ডা দেবে?</h2>
+    <p data-i18n="homeDesc">নিজের জেলা বেছে নাও — সেই জেলার অজানা একজনের সাথে টেক্সট চ্যাট হবে। সাইনআপ নেই, নাম নেই, চ্যাট ছাড়লেই মুছে যাবে। নিজের জেলায় ৩০ সেকেন্ডে কেউ না পেলে সারা দেশ থেকে ম্যাচ হবে।</p>
+    <label data-i18n="yourDistrict">তোমার জেলা</label>
+    <input type="text" id="distSearch" data-i18n-ph="searchDistrict" placeholder="জেলা খুঁজো… যেমন: ঢাকা / Dhaka">
+    <div class="distlist" id="distList"></div>
+    <label data-i18n="interests">আগ্রহ (ঐচ্ছিক)</label>
+    <div class="chips" id="interestChips"></div>
+    <button class="btn" id="startBtn" onclick="startChat()" disabled data-i18n="start">আড্ডা শুরু করো</button>
+    <p class="small" style="margin-top:10px" data-i18n="ageNote">শুধু ১৮+ বয়সীদের জন্য। নিজের নাম, নম্বর, ঠিকানা বা OTP কাউকে দিও না।</p>
+  </div>
+  <div class="card">
+    <h2 data-i18n="howTitle">কীভাবে কাজ করে</h2>
+    <ul>
+      <li data-i18n="how1">জেলা বেছে "আড্ডা শুরু করো" চাপো</li>
+      <li data-i18n="how2">একই জেলার অপেক্ষমাণ আরেকজনের সাথে ম্যাচ হবে</li>
+      <li data-i18n="how3">৩০ সেকেন্ডে নিজের জেলায় কেউ না পেলে সারা দেশ থেকে ম্যাচ</li>
+      <li data-i18n="how4">"পরের জন" চাপলে নতুন মানুষ, "শেষ" চাপলে চ্যাট মুছে যাবে</li>
+    </ul>
+  </div>
+</section>
+
+<!-- SEARCHING -->
+<section id="view-search" class="view">
+  <div class="card center">
+    <div class="spin"></div>
+    <h2 id="searchTitle"></h2>
+    <p id="searchDesc"></p>
+    <p class="small" id="searchTimer" style="margin-top:8px"></p>
+    <button class="btn ghost" onclick="cancelSearch()" data-i18n="cancel">বাতিল করো</button>
+  </div>
+</section>
+
+<!-- CHAT -->
+<section id="view-chat" class="view">
+  <div class="card" style="padding:14px">
+    <div class="chathead">
+      <div class="avatar">🙂</div>
+      <div>
+        <div style="font-weight:800" id="partnerTitle"></div>
+        <div class="small" id="partnerSub"></div>
+      </div>
+    </div>
+    <div class="chatbox" id="chatBox"></div>
+    <div class="warn" id="warnBox"></div>
+    <div class="sendrow">
+      <input type="text" id="msgInput" maxlength="500" data-i18n-ph="typeMsg" placeholder="মেসেজ লিখো…" onkeydown="if(event.key==='Enter')sendMsg()">
+      <button class="sendbtn" onclick="sendMsg()">➤</button>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn ghost" onclick="nextPartner()" data-i18n="next">পরের জন ⏭</button>
+      <button class="btn ghost" onclick="openReport()" data-i18n="report">রিপোর্ট ⚠</button>
+      <button class="btn danger" onclick="endChat()" data-i18n="end">শেষ ✕</button>
+    </div>
+  </div>
+</section>
+
+<!-- GUIDE -->
+<section id="view-guide" class="view">
+  <div class="card">
+    <h2 data-i18n="guideTitle">আসল চ্যাট চালু করার গাইড (Firebase)</h2>
+    <p data-i18n="guideDesc">GitHub Pages শুধু ওয়েবসাইট দেখাতে পারে — আসল মানুষের সাথে ম্যাচ করতে ফ্রি Firebase Realtime Database লাগবে। যতক্ষণ সেটা যোগ না হচ্ছে, অ্যাপ ডেমো মোডে চলবে।</p>
+    <ul>
+      <li><span data-i18n="g1">console.firebase.google.com-এ ফ্রি প্রজেক্ট বানাও</span></li>
+      <li><span data-i18n="g2">Realtime Database তৈরি করো (locked mode)</span></li>
+      <li><span data-i18n="g3">Project settings → Web app যোগ করে config কপি করো</span></li>
+      <li><span data-i18n="g4">index.html-এর FIREBASE_CONFIG-এ config বসাও</span></li>
+      <li><span data-i18n="g5">নিচের Rules Database → Rules-এ বসিয়ে Publish করো</span></li>
+    </ul>
+    <pre id="rulesPre"></pre>
+  </div>
+</section>
+
+<!-- SAFETY -->
+<section id="view-safety" class="view">
+  <div class="card">
+    <h2 data-i18n="safetyTitle">নিরাপত্তা ও নিয়ম</h2>
+    <ul>
+      <li data-i18n="s1">বয়স ১৮+ না হলে ব্যবহার করো না</li>
+      <li data-i18n="s2">নিজের আসল নাম, ফোন নম্বর, ঠিকানা, ছবি, OTP বা পাসওয়ার্ড কাউকে দিও না</li>
+      <li data-i18n="s3">টাকা চাইলে বা লিংক পাঠালে সাবধান — প্রতারণা হতে পারে</li>
+      <li data-i18n="s4">খারাপ ব্যবহার হলে রিপোর্ট করে "পরের জন" চাপো</li>
+      <li data-i18n="s5">গালি/অশ্লীল কথা ফিল্টার করা হয়, বারবার করলে ব্লক হতে পারো</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2 data-i18n="privacyTitle">প্রাইভেসি ও শর্ত</h2>
+    <p data-i18n="privacyDesc">কোনো অ্যাকাউন্ট নেই, নাম/নম্বর/ইমেইল নেওয়া হয় না। চ্যাট শেষ করলে কথোপকথন মুছে যায়, হিস্ট্রি রাখা হয় না। রিপোর্ট করা হলে শুধু রিপোর্টের তথ্য (কারণ ও সময়) নিরাপত্তা যাচাইয়ের জন্য রাখা হয়। এই সেবা যেমন আছে তেমনই দেওয়া হয়; অন্যের আচরণের দায় ব্যবহারকারীর নিজের। বাংলাদেশের আইন অনুযায়ী অবৈধ কিছু করা যাবে না। জরুরি প্রয়োজনে ৯৯৯-এ কল করো।</p>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="view-about" class="view">
+  <div class="card center">
+    <div class="logo" style="margin:6px auto 12px">💬</div>
+    <h2>JelaAdda</h2>
+    <p data-i18n="aboutDesc">বাংলাদেশের ৬৪ জেলার মানুষের জন্য অ্যানোনিমাস জেলা-ভিত্তিক আড্ডা।</p>
+    <p style="margin-top:14px;line-height:2">
+      <span data-i18n="developer">ডেভেলপার</span>: <b>Nayon Ahamed</b><br>
+      <span data-i18n="brand">ব্র্যান্ড</span>: <b>NayonCodeX</b><br>
+      GitHub: <a href="https://github.com/NayonCodeX" target="_blank" rel="noopener">github.com/NayonCodeX</a><br>
+      Facebook: <a href="https://www.facebook.com/NayonAhamedOfficial" target="_blank" rel="noopener">Nayon Ahamed</a>
+    </p>
+  </div>
+</section>
+
+<footer>
+  JelaAdda • Nayon Ahamed (NayonCodeX)<br>
+  <span id="versionLabel">🔄 Version v1.0.0</span>
+</footer>
+</div>
+
+<nav>
+  <button id="nav-home" class="on" onclick="showView('home')"><span class="ic">🏠</span><span data-i18n="navHome">হোম</span></button>
+  <button id="nav-guide" onclick="showView('guide')"><span class="ic">🧭</span><span data-i18n="navGuide">গাইড</span></button>
+  <button id="nav-safety" onclick="showView('safety')"><span class="ic">🛡️</span><span data-i18n="navSafety">নিরাপত্তা</span></button>
+  <button id="nav-about" onclick="showView('about')"><span class="ic">ℹ️</span><span data-i18n="navAbout">সম্পর্কে</span></button>
+</nav>
+
+<!-- AGE GATE -->
+<div class="modal" id="ageModal">
+  <div class="box">
+    <h2 data-i18n="ageTitle">বয়স যাচাই 🔞</h2>
+    <p data-i18n="ageDesc">JelaAdda শুধু ১৮ বছর বা তার বেশি বয়সীদের জন্য। অজানা মানুষের সাথে চ্যাটে নিজের ব্যক্তিগত তথ্য দিও না।</p>
+    <label class="checkrow"><input type="checkbox" id="ageCheck"><span data-i18n="ageCheck">আমার বয়স ১৮+ এবং আমি নিয়ম মেনে চলবো</span></label>
+    <button class="btn" id="ageBtn" onclick="confirmAge()" disabled data-i18n="ageGo">এগিয়ে যাও</button>
+  </div>
+</div>
+
+<!-- REPORT -->
+<div class="modal" id="reportModal">
+  <div class="box">
+    <h2 data-i18n="reportTitle">রিপোর্ট করো ⚠</h2>
+    <p data-i18n="reportDesc">কেন রিপোর্ট করছো বেছে নাও। রিপোর্ট পাঠালে এই চ্যাট শেষ হয়ে যাবে।</p>
+    <label data-i18n="reportReason">কারণ</label>
+    <select id="reportReason">
+      <option value="abuse" data-i18n="rAbuse">গালি / হয়রানি</option>
+      <option value="sexual" data-i18n="rSexual">অশ্লীল আচরণ</option>
+      <option value="scam" data-i18n="rScam">প্রতারণা / টাকা চাওয়া</option>
+      <option value="spam" data-i18n="rSpam">স্প্যাম / লিংক</option>
+      <option value="other" data-i18n="rOther">অন্যান্য</option>
+    </select>
+    <button class="btn danger" onclick="submitReport()" data-i18n="reportSend">রিপোর্ট পাঠাও</button>
+    <button class="btn ghost" onclick="closeReport()" data-i18n="cancel">বাতিল করো</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============ FIREBASE CONFIG — Master: paste your free Firebase config here ============
+   Until apiKey/databaseURL are filled, JelaAdda runs in clearly-labelled DEMO mode. */
+const FIREBASE_CONFIG = {
+  apiKey: "PASTE_YOUR_FIREBASE_API_KEY",
+  authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
+  databaseURL: "https://PASTE_YOUR_PROJECT-default-rtdb.firebaseio.com",
+  projectId: "PASTE_YOUR_PROJECT",
+  storageBucket: "PASTE_YOUR_PROJECT.appspot.com",
+  messagingSenderId: "PASTE_YOUR_SENDER_ID",
+  appId: "PASTE_YOUR_APP_ID"
+};
+const FIREBASE_READY = !FIREBASE_CONFIG.apiKey.startsWith("PASTE_") && !FIREBASE_CONFIG.databaseURL.includes("PASTE_");
+const DB_RULES = {
+  rules: {
+    waiting: { ".read": true, ".write": true },
+    rooms:   { ".read": true, ".write": true },
+    presence:{ ".read": true, ".write": true },
+    reports: { ".read": false, ".write": true }
+  }
+};
+
+/* 64 districts: [English, Bangla, Division] */
+const DISTRICTS = [
+["Bagerhat","বাগেরহাট","Khulna"],["Bandarban","বান্দরবান","Chattogram"],["Barguna","বরগুনা","Barishal"],["Barishal","বরিশাল","Barishal"],
+["Bhola","ভোলা","Barishal"],["Bogura","বগুড়া","Rajshahi"],["Brahmanbaria","ব্রাহ্মণবাড়িয়া","Chattogram"],["Chandpur","চাঁদপুর","Chattogram"],
+["Chattogram","চট্টগ্রাম","Chattogram"],["Chuadanga","চুয়াডাঙ্গা","Khulna"],["Cox's Bazar","কক্সবাজার","Chattogram"],["Cumilla","কুমিল্লা","Chattogram"],
+["Dhaka","ঢাকা","Dhaka"],["Dinajpur","দিনাজপুর","Rangpur"],["Faridpur","ফরিদপুর","Dhaka"],["Feni","ফেনী","Chattogram"],
+["Gaibandha","গাইবান্ধা","Rangpur"],["Gazipur","গাজীপুর","Dhaka"],["Gopalganj","গোপালগঞ্জ","Dhaka"],["Habiganj","হবিগঞ্জ","Sylhet"],
+["Jamalpur","জামালপুর","Mymensingh"],["Jashore","যশোর","Khulna"],["Jhalokati","ঝালকাঠি","Barishal"],["Jhenaidah","ঝিনাইদহ","Khulna"],
+["Joypurhat","জয়পুরহাট","Rajshahi"],["Khagrachhari","খাগড়াছড়ি","Chattogram"],["Khulna","খুলনা","Khulna"],["Kishoreganj","কিশোরগঞ্জ","Dhaka"],
+["Kurigram","কুড়িগ্রাম","Rangpur"],["Kushtia","কুষ্টিয়া","Khulna"],["Lakshmipur","লক্ষ্মীপুর","Chattogram"],["Lalmonirhat","লালমনিরহাট","Rangpur"],
+["Madaripur","মাদারীপুর","Dhaka"],["Magura","মাগুরা","Khulna"],["Manikganj","মানিকগঞ্জ","Dhaka"],["Meherpur","মেহেরপুর","Khulna"],
+["Moulvibazar","মৌলভীবাজার","Sylhet"],["Munshiganj","মুন্সীগঞ্জ","Dhaka"],["Mymensingh","ময়মনসিংহ","Mymensingh"],["Naogaon","নওগাঁ","Rajshahi"],
+["Narail","নড়াইল","Khulna"],["Narayanganj","নারায়ণগঞ্জ","Dhaka"],["Narsingdi","নরসিংদী","Dhaka"],["Natore","নাটোর","Rajshahi"],
+["Netrokona","নেত্রকোণা","Mymensingh"],["Nilphamari","নীলফামারী","Rangpur"],["Noakhali","নোয়াখালী","Chattogram"],["Pabna","পাবনা","Rajshahi"],
+["Panchagarh","পঞ্চগড়","Rangpur"],["Patuakhali","পটুয়াখালী","Barishal"],["Pirojpur","পিরোজপুর","Barishal"],["Rajbari","রাজবাড়ী","Dhaka"],
+["Rajshahi","রাজশাহী","Rajshahi"],["Rangamati","রাঙ্গামাটি","Chattogram"],["Rangpur","রংপুর","Rangpur"],["Satkhira","সাতক্ষীরা","Khulna"],
+["Shariatpur","শরীয়তপুর","Dhaka"],["Sherpur","শেরপুর","Mymensingh"],["Sirajganj","সিরাজগঞ্জ","Rajshahi"],["Sunamganj","সুনামগঞ্জ","Sylhet"],
+["Sylhet","সিলেট","Sylhet"],["Tangail","টাঙ্গাইল","Dhaka"],["Thakurgaon","ঠাকুরগাঁও","Rangpur"],["Chapainawabganj","চাঁপাইনবাবগঞ্জ","Rajshahi"]
+];
+const INTERESTS = [["⚽ খেলা","⚽ Sports"],["🎬 সিনেমা","🎬 Movies"],["📚 পড়াশোনা","📚 Study"],["💻 টেক","💻 Tech"],["🎵 গান","🎵 Music"],["🍛 খাবার","🍛 Food"],["✈️ ভ্রমণ","✈️ Travel"],["💼 কাজ","💼 Work"]];
+
+const I18N = {
+bn:{tagline:"নিজের জেলার মানুষের সাথে অ্যানোনিমাস আড্ডা",homeTitle:"কার সাথে আড্ডা দেবে?",homeDesc:"নিজের জেলা বেছে নাও — সেই জেলার অজানা একজনের সাথে টেক্সট চ্যাট হবে। সাইনআপ নেই, নাম নেই, চ্যাট ছাড়লেই মুছে যাবে। নিজের জেলায় ৩০ সেকেন্ডে কেউ না পেলে সারা দেশ থেকে ম্যাচ হবে।",yourDistrict:"তোমার জেলা",searchDistrict:"জেলা খুঁজো… যেমন: ঢাকা / Dhaka",interests:"আগ্রহ (ঐচ্ছিক)",start:"আড্ডা শুরু করো",ageNote:"শুধু ১৮+ বয়সীদের জন্য। নিজের নাম, নম্বর, ঠিকানা বা OTP কাউকে দিও না।",howTitle:"কীভাবে কাজ করে",how1:"জেলা বেছে \"আড্ডা শুরু করো\" চাপো",how2:"একই জেলার অপেক্ষমাণ আরেকজনের সাথে ম্যাচ হবে",how3:"৩০ সেকেন্ডে নিজের জেলায় কেউ না পেলে সারা দেশ থেকে ম্যাচ",how4:"\"পরের জন\" চাপলে নতুন মানুষ, \"শেষ\" চাপলে চ্যাট মুছে যাবে",cancel:"বাতিল করো",typeMsg:"মেসেজ লিখো…",next:"পরের জন ⏭",report:"রিপোর্ট ⚠",end:"শেষ ✕",guideTitle:"আসল চ্যাট চালু করার গাইড (Firebase)",guideDesc:"GitHub Pages শুধু ওয়েবসাইট দেখাতে পারে — আসল মানুষের সাথে ম্যাচ করতে ফ্রি Firebase Realtime Database লাগবে। যতক্ষণ সেটা যোগ না হচ্ছে, অ্যাপ ডেমো মোডে চলবে।",g1:"console.firebase.google.com-এ ফ্রি প্রজেক্ট বানাও",g2:"Realtime Database তৈরি করো (locked mode)",g3:"Project settings → Web app যোগ করে config কপি করো",g4:"index.html-এর FIREBASE_CONFIG-এ config বসাও",g5:"নিচের Rules Database → Rules-এ বসিয়ে Publish করো",safetyTitle:"নিরাপত্তা ও নিয়ম",s1:"বয়স ১৮+ না হলে ব্যবহার করো না",s2:"নিজের আসল নাম, ফোন নম্বর, ঠিকানা, ছবি, OTP বা পাসওয়ার্ড কাউকে দিও না",s3:"টাকা চাইলে বা লিংক পাঠালে সাবধান — প্রতারণা হতে পারে",s4:"খারাপ ব্যবহার হলে রিপোর্ট করে \"পরের জন\" চাপো",s5:"গালি/অশ্লীল কথা ফিল্টার করা হয়, বারবার করলে ব্লক হতে পারো",privacyTitle:"প্রাইভেসি ও শর্ত",privacyDesc:"কোনো অ্যাকাউন্ট নেই, নাম/নম্বর/ইমেইল নেওয়া হয় না। চ্যাট শেষ করলে কথোপকথন মুছে যায়, হিস্ট্রি রাখা হয় না। রিপোর্ট করা হলে শুধু রিপোর্টের তথ্য (কারণ ও সময়) নিরাপত্তা যাচাইয়ের জন্য রাখা হয়। এই সেবা যেমন আছে তেমনই দেওয়া হয়; অন্যের আচরণের দায় ব্যবহারকারীর নিজের। বাংলাদেশের আইন অনুযায়ী অবৈধ কিছু করা যাবে না। জরুরি প্রয়োজনে ৯৯৯-এ কল করো।",aboutDesc:"বাংলাদেশের ৬৪ জেলার মানুষের জন্য অ্যানোনিমাস জেলা-ভিত্তিক আড্ডা।",developer:"ডেভেলপার",brand:"ব্র্যান্ড",navHome:"হোম",navGuide:"গাইড",navSafety:"নিরাপত্তা",navAbout:"সম্পর্কে",ageTitle:"বয়স যাচাই 🔞",ageDesc:"JelaAdda শুধু ১৮ বছর বা তার বেশি বয়সীদের জন্য। অজানা মানুষের সাথে চ্যাটে নিজের ব্যক্তিগত তথ্য দিও না।",ageCheck:"আমার বয়স ১৮+ এবং আমি নিয়ম মেনে চলবো",ageGo:"এগিয়ে যাও",reportTitle:"রিপোর্ট করো ⚠",reportDesc:"কেন রিপোর্ট করছো বেছে নাও। রিপোর্ট পাঠালে এই চ্যাট শেষ হয়ে যাবে।",reportReason:"কারণ",rAbuse:"গালি / হয়রানি",rSexual:"অশ্লীল আচরণ",rScam:"প্রতারণা / টাকা চাওয়া",rSpam:"স্প্যাম / লিংক",rOther:"অন্যান্য",reportSend:"রিপোর্ট পাঠাও"},
+en:{tagline:"Anonymous chat with people from your district",homeTitle:"Who will you chat with?",homeDesc:"Pick your district — you'll text-chat with a stranger from that district. No signup, no name, chat deleted when you leave. If nobody from your district is found in 30 seconds, you match nationwide.",yourDistrict:"Your district",searchDistrict:"Search district… e.g. Dhaka / ঢাকা",interests:"Interests (optional)",start:"Start chatting",ageNote:"18+ only. Never share your name, number, address or OTP.",howTitle:"How it works",how1:"Pick a district and tap \"Start chatting\"",how2:"You match with someone waiting from the same district",how3:"No one from your district in 30 seconds? Nationwide match",how4:"\"Next\" for a new person, \"End\" deletes the chat",cancel:"Cancel",typeMsg:"Type a message…",next:"Next ⏭",report:"Report ⚠",end:"End ✕",guideTitle:"Enable real chat (Firebase guide)",guideDesc:"GitHub Pages can only serve the website — matching real people needs a free Firebase Realtime Database. Until it is connected, the app runs in demo mode.",g1:"Create a free project at console.firebase.google.com",g2:"Create a Realtime Database (locked mode)",g3:"Project settings → add a Web app and copy the config",g4:"Paste the config into FIREBASE_CONFIG in index.html",g5:"Paste the rules below into Database → Rules and Publish",safetyTitle:"Safety & rules",s1:"Do not use if you are under 18",s2:"Never share your real name, phone number, address, photos, OTP or password",s3:"Be careful if someone asks for money or sends links — it may be a scam",s4:"If someone misbehaves, report and tap \"Next\"",s5:"Abusive language is filtered; repeat offenders may be blocked",privacyTitle:"Privacy & terms",privacyDesc:"No accounts; no name, number or email is collected. Chats are deleted when they end and no history is kept. If you report someone, only the report details (reason and time) are kept for safety review. The service is provided as-is; users are responsible for their own behaviour. Nothing illegal under Bangladeshi law. In an emergency call 999.",aboutDesc:"Anonymous district-based chat for people across all 64 districts of Bangladesh.",developer:"Developer",brand:"Brand",navHome:"Home",navGuide:"Guide",navSafety:"Safety",navAbout:"About",ageTitle:"Age check 🔞",ageDesc:"JelaAdda is only for people aged 18 or older. Never share personal information with strangers.",ageCheck:"I am 18+ and I will follow the rules",ageGo:"Continue",reportTitle:"Report ⚠",reportDesc:"Choose why you are reporting. Sending a report ends this chat.",reportReason:"Reason",rAbuse:"Abuse / harassment",rSexual:"Sexual behaviour",rScam:"Scam / asking for money",rSpam:"Spam / links",rOther:"Other",reportSend:"Send report"}
+};
+let lang = localStorage.getItem("jelaadda-lang") || "bn";
+let selectedDistrict = null, selectedInterests = new Set();
+let state = {mode: FIREBASE_READY ? "live" : "demo", searching:false, chatting:false, roomId:null, partnerDistrict:null, nationwide:false, searchStarted:0, timers:[], demoStep:0, lastSend:0, sendTimes:[]};
+const uid = "u" + Math.random().toString(36).slice(2,10) + Date.now().toString(36);
+let db = null;
+
+function t(k){ return (I18N[lang] && I18N[lang][k]) || k; }
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>{ el.placeholder = t(el.dataset.i18nPh); });
+  document.getElementById("langBtn").textContent = lang==="bn" ? "EN" : "বাং";
+  renderDistricts(document.getElementById("distSearch").value);
+  renderInterests(); renderBanner();
+}
+function toggleLang(){ lang = lang==="bn" ? "en" : "bn"; localStorage.setItem("jelaadda-lang",lang); applyLang(); }
+function renderBanner(){
+  const b = document.getElementById("modeBanner");
+  if(state.mode==="demo"){ b.className="demo-banner"; b.textContent = lang==="bn" ? "⚠️ ডেমো মোড — আসল মানুষ নয়। আসল চ্যাট চালু করতে Firebase যোগ করতে হবে (গাইড দেখো)।" : "⚠️ Demo mode — not a real person. Connect Firebase to enable real chat (see Guide)."; }
+  else { b.className="live-banner"; b.id="modeBanner"; b.textContent = lang==="bn" ? "🟢 আসল চ্যাট চালু আছে" : "🟢 Real chat is live"; }
+}
+function showView(v){
+  ["home","search","chat","guide","safety","about"].forEach(x=>document.getElementById("view-"+x).classList.toggle("on",x===v));
+  ["home","guide","safety","about"].forEach(x=>document.getElementById("nav-"+x).classList.toggle("on",x===v));
+  window.scrollTo(0,0);
+}
+function renderDistricts(q){
+  q = (q||"").trim().toLowerCase();
+  const list = document.getElementById("distList"); list.innerHTML="";
+  DISTRICTS.filter(d=>!q || d[0].toLowerCase().includes(q) || d[1].includes(q)).forEach(d=>{
+    const div=document.createElement("div");
+    div.className="distitem"+(selectedDistrict===d[0]?" sel":"");
+    div.innerHTML = "<span>"+(lang==="bn"?d[1]:d[0])+"</span><small>"+(lang==="bn"?d[0]:d[1])+" • "+d[2]+"</small>";
+    div.onclick=()=>{ selectedDistrict=d[0]; document.getElementById("startBtn").disabled=false; renderDistricts(document.getElementById("distSearch").value); };
+    list.appendChild(div);
+  });
+  if(!list.children.length) list.innerHTML='<div class="distitem"><span>'+(lang==="bn"?"কোনো জেলা পাওয়া যায়নি":"No district found")+'</span></div>';
+}
+function renderInterests(){
+  const box=document.getElementById("interestChips"); box.innerHTML="";
+  INTERESTS.forEach((it,i)=>{
+    const c=document.createElement("button"); c.className="chip"+(selectedInterests.has(i)?" on":""); c.textContent=it[lang==="bn"?0:1];
+    c.onclick=()=>{ selectedInterests.has(i)?selectedInterests.delete(i):selectedInterests.add(i); renderInterests(); };
+    box.appendChild(c);
+  });
+}
+function districtName(en){ const d=DISTRICTS.find(x=>x[0]===en); return d ? (lang==="bn"?d[1]:d[0]) : en; }
+
+/* ---- safety: profanity filter + personal-info guard + rate limit ---- */
+const BAD_WORDS = ["fuck","shit","bitch","bastard","dick","pussy","porn","sex chat","nude","মাগী","খানকি","চুদ","বালের","শালা কুত্তা","হারামজাদা","বেশ্যা","ল্যাংটা","যৌন"];
+function filterText(s){
+  let out=s, hit=false;
+  BAD_WORDS.forEach(w=>{ const re=new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"); if(re.test(out)){hit=true; out=out.replace(re,"***");} });
+  return {text:out, hit};
+}
+function personalInfoRisk(s){
+  const digits = s.replace(/[\s-]/g,"");
+  if(/(?:\+?880|0)1[3-9]\d{8}/.test(digits)) return "phone";
+  if(/\b(otp|ওটিপি|password|পাসওয়ার্ড|pin|পিন)\b/i.test(s) && /\d/.test(s)) return "secret";
+  if(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(s)) return "email";
+  return null;
+}
+function rateLimited(){
+  const now=Date.now();
+  state.sendTimes = state.sendTimes.filter(x=>now-x<10000);
+  if(now-state.lastSend<600 || state.sendTimes.length>=8) return true;
+  state.lastSend=now; state.sendTimes.push(now); return false;
+}
+
+/* ---- matching ---- */
+function startChat(){
+  if(!selectedDistrict) return;
+  state.searching=true; state.nationwide=false; state.searchStarted=Date.now();
+  showView("search");
+  document.getElementById("searchTitle").textContent = lang==="bn" ? districtName(selectedDistrict)+" জেলার কাউকে খুঁজছি…" : "Finding someone from "+districtName(selectedDistrict)+"…";
+  document.getElementById("searchDesc").textContent = state.mode==="demo"
+    ? (lang==="bn"?"ডেমো মোড — আসল মানুষ নয়, ডেমো সঙ্গী আসছে":"Demo mode — not a real person, a demo partner is coming")
+    : (lang==="bn"?"৩০ সেকেন্ডে নিজের জেলায় কেউ না পেলে সারা দেশ থেকে ম্যাচ হবে":"If nobody from your district in 30s, nationwide match");
+  const tick=setInterval(()=>{
+    const s=Math.floor((Date.now()-state.searchStarted)/1000);
+    document.getElementById("searchTimer").textContent=(lang==="bn"?"অপেক্ষা: ":"Waiting: ")+s+"s";
+    if(s>=30 && !state.nationwide){ state.nationwide=true;
+      document.getElementById("searchTitle").textContent = lang==="bn"?"সারা দেশ থেকে খুঁজছি…":"Searching nationwide…";
+      if(state.mode==="live") firebaseSearch(true);
+    }
+  },500);
+  state.timers.push(tick);
+  if(state.mode==="demo"){
+    state.timers.push(setTimeout(()=>{ if(state.searching) beginChat(selectedDistrict,false,true); }, 1800+Math.random()*1500));
+  } else {
+    firebaseSearch(false);
+  }
+}
+function clearTimers(){ state.timers.forEach(x=>{clearInterval(x);clearTimeout(x);}); state.timers=[]; }
+function cancelSearch(){ state.searching=false; clearTimers(); firebaseLeaveQueue(); showView("home"); }
+
+function beginChat(partnerDistrict, nationwide, isDemo){
+  state.searching=false; state.chatting=true; state.partnerDistrict=partnerDistrict; state.demoStep=0;
+  clearTimers();
+  document.getElementById("chatBox").innerHTML="";
+  document.getElementById("warnBox").style.display="none";
+  document.getElementById("partnerTitle").textContent = isDemo
+    ? (lang==="bn"?"ডেমো সঙ্গী (আসল মানুষ নয়)":"Demo partner (not a real person)")
+    : (lang==="bn"?"অজানা বন্ধু":"Stranger friend");
+  document.getElementById("partnerSub").textContent =
+    (nationwide ? (lang==="bn"?"সারা দেশ থেকে ম্যাচ":"Nationwide match") : districtName(partnerDistrict)+(lang==="bn"?" জেলা থেকে":" district"))
+    + (isDemo ? " • "+(lang==="bn"?"ডেমো মোড":"Demo mode") : "");
+  showView("chat");
+  addMsg("sys", isDemo
+    ? (lang==="bn"?"⚠️ ডেমো মোড — আসল মানুষ নয়। Firebase যোগ হলে আসল মানুষের সাথে চ্যাট হবে।":"⚠️ Demo mode — not a real person. Real chat starts after Firebase is connected.")
+    : (lang==="bn"?"ম্যাচ হয়েছে! ভদ্রভাবে আড্ডা দাও, ব্যক্তিগত তথ্য দিও না।":"Matched! Chat politely, never share personal info."));
+  if(isDemo) demoReply(true);
+}
+function addMsg(kind,text){
+  const box=document.getElementById("chatBox");
+  const d=document.createElement("div"); d.className="msg "+kind; d.textContent=text;
+  box.appendChild(d); box.scrollTop=box.scrollHeight; return d;
+}
+function showTyping(on){
+  let el=document.getElementById("typingEl");
+  if(on && !el){ el=document.createElement("div"); el.id="typingEl"; el.className="typing"; el.textContent=lang==="bn"?"লিখছে…":"typing…"; document.getElementById("chatBox").appendChild(el); }
+  if(!on && el) el.remove();
+  const box=document.getElementById("chatBox"); box.scrollTop=box.scrollHeight;
+}
+
+/* ---- demo partner (clearly labelled, never presented as real) ---- */
+const DEMO_LINES_BN = ["আসসালামু আলাইকুম! কেমন আছো? 😊","আমি ডেমো সঙ্গী, আসল মানুষ না — তবু আড্ডার অনুশীলন হোক!","তোমার জেলার সবচেয়ে বিখ্যাত জিনিস কী?","আজকের দিনটা কেমন গেল তোমার?","খেলা দেখো নাকি? ক্রিকেট নাকি ফুটবল?","আসল চ্যাট চালু হলে সত্যিকারের মানুষ পাবে, Firebase গাইডটা দেখো।"];
+const DEMO_LINES_EN = ["Hello! How are you? 😊","I'm a demo partner, not a real person — let's practice chatting!","What's your district famous for?","How was your day?","Do you watch sports? Cricket or football?","Once Firebase is connected you'll meet real people — see the Guide."];
+function demoReply(first){
+  showTyping(true);
+  setTimeout(()=>{
+    if(!state.chatting) return;
+    showTyping(false);
+    const lines = lang==="bn"?DEMO_LINES_BN:DEMO_LINES_EN;
+    addMsg("them", lines[Math.min(state.demoStep,lines.length-1)]);
+    state.demoStep++;
+  }, first?900:1200+Math.random()*1400);
+}
+
+/* ---- sending ---- */
+function sendMsg(){
+  const inp=document.getElementById("msgInput");
+  let text=inp.value.trim(); if(!text || !state.chatting) return;
+  const warn=document.getElementById("warnBox");
+  const risk=personalInfoRisk(text);
+  if(risk){
+    warn.style.display="block";
+    warn.textContent = lang==="bn"
+      ? "⚠️ সাবধান! মনে হচ্ছে ব্যক্তিগত তথ্য (নম্বর/OTP/ইমেইল) পাঠাচ্ছো। অজানা মানুষকে এসব দিও না — মেসেজটা পাঠানো হয়নি।"
+      : "⚠️ Warning! This looks like personal info (number/OTP/email). Never share it with strangers — message not sent.";
+    return;
+  }
+  warn.style.display="none";
+  if(rateLimited()){
+    warn.style.display="block";
+    warn.textContent = lang==="bn"?"একটু ধীরে পাঠাও 🙏":"Please slow down a little 🙏";
+    return;
+  }
+  const f=filterText(text); text=f.text;
+  inp.value="";
+  addMsg("me",text);
+  if(state.mode==="demo") demoReply(false);
+  else firebaseSend(text);
+  inp.focus();
+}
+function nextPartner(){ cleanupChat(); startChat(); }
+function endChat(){ cleanupChat(); showView("home"); }
+function cleanupChat(){
+  state.chatting=false; showTyping(false);
+  if(state.mode==="live") firebaseLeaveRoom();
+  state.roomId=null;
+}
+
+/* ---- report ---- */
+function openReport(){ document.getElementById("reportModal").classList.add("on"); }
+function closeReport(){ document.getElementById("reportModal").classList.remove("on"); }
+function submitReport(){
+  const reason=document.getElementById("reportReason").value;
+  const rec={reason, at:new Date().toISOString(), myDistrict:selectedDistrict, partnerDistrict:state.partnerDistrict, mode:state.mode};
+  if(state.mode==="live" && db){ db.ref("reports").push(rec).catch(()=>{}); }
+  else { const arr=JSON.parse(localStorage.getItem("jelaadda-reports")||"[]"); arr.push(rec); localStorage.setItem("jelaadda-reports",JSON.stringify(arr)); }
+  closeReport(); cleanupChat(); showView("home");
+  alert(lang==="bn"?"রিপোর্ট পাঠানো হয়েছে। ধন্যবাদ 🙏":"Report sent. Thank you 🙏");
+}
+
+/* ---- Firebase live mode (only when config is filled) ---- */
+function loadFirebase(cb){
+  if(db) return cb();
+  const s1=document.createElement("script"); s1.src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";
+  s1.onload=()=>{ const s2=document.createElement("script"); s2.src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js";
+    s2.onload=()=>{ firebase.initializeApp(FIREBASE_CONFIG); db=firebase.database();
+      const pres=db.ref("presence/"+uid); pres.set({district:selectedDistrict,at:Date.now()}); pres.onDisconnect().remove();
+      cb(); };
+    document.head.appendChild(s2); };
+  document.head.appendChild(s1);
+}
+function firebaseSearch(nationwide){
+  loadFirebase(()=>{
+    const myRef=db.ref("waiting/"+uid);
+    myRef.set({district:selectedDistrict, interests:[...selectedInterests], at:Date.now(), nationwide:!!nationwide, roomId:null});
+    myRef.onDisconnect().remove();
+    db.ref("waiting").once("value").then(snap=>{
+      if(!state.searching) return;
+      const all=snap.val()||{};
+      const candidates=Object.keys(all).filter(id=>id!==uid && !all[id].roomId &&
+        (nationwide || all[id].nationwide || all[id].district===selectedDistrict))
+        .sort((a,b)=>all[a].at-all[b].at);
+      if(candidates.length){
+        const partner=candidates[0];
+        const roomId="r"+uid.slice(1,7)+partner.slice(1,7)+Date.now().toString(36);
+        db.ref("waiting/"+partner+"/roomId").transaction(cur=>cur?undefined:roomId,(err,committed)=>{
+          if(committed){
+            db.ref("rooms/"+roomId).set({a:uid,b:partner,districtA:selectedDistrict,districtB:all[partner].district,at:Date.now()});
+            myRef.update({roomId});
+            joinRoom(roomId, all[partner].district, all[partner].district!==selectedDistrict);
+          } else firebaseWaitForRoom();
+        });
+      } else firebaseWaitForRoom();
+    }).catch(()=>firebaseWaitForRoom());
+  });
+}
+function firebaseWaitForRoom(){
+  if(!db) return;
+  db.ref("waiting/"+uid+"/roomId").on("value",snap=>{
+    const roomId=snap.val();
+    if(roomId && state.searching){
+      db.ref("rooms/"+roomId).once("value").then(rs=>{
+        const r=rs.val()||{};
+        const pd = r.a===uid ? r.districtB : r.districtA;
+        joinRoom(roomId, pd||selectedDistrict, pd && pd!==selectedDistrict);
+      });
+    }
+  });
+}
+function joinRoom(roomId, partnerDistrict, nationwide){
+  state.roomId=roomId;
+  firebaseLeaveQueue();
+  beginChat(partnerDistrict, nationwide, false);
+  db.ref("rooms/"+roomId+"/messages").on("child_added",snap=>{
+    const m=snap.val(); if(m && m.from!==uid){ showTyping(false); addMsg("them", filterText(String(m.text||"")).text); }
+  });
+  db.ref("rooms/"+roomId+"/typing").on("value",snap=>{
+    const v=snap.val()||{}; showTyping(!!v[Object.keys(v).find(k=>k!==uid)]);
+  });
+  db.ref("rooms/"+roomId+"/left").on("value",snap=>{
+    const v=snap.val(); if(v && v!==uid && state.chatting){ addMsg("sys", lang==="bn"?"অপর পাশের জন চ্যাট ছেড়ে গেছে।":"The other person left the chat."); }
+  });
+  const inp=document.getElementById("msgInput");
+  inp.oninput=()=>{ if(db&&state.roomId) db.ref("rooms/"+state.roomId+"/typing/"+uid).set(inp.value.length>0); };
+}
+function firebaseSend(text){
+  if(db && state.roomId){
+    db.ref("rooms/"+state.roomId+"/messages").push({from:uid,text,at:Date.now()});
+    db.ref("rooms/"+state.roomId+"/typing/"+uid).set(false);
+  }
+}
+function firebaseLeaveQueue(){ if(db){ db.ref("waiting/"+uid).off(); db.ref("waiting/"+uid).remove().catch(()=>{}); } }
+function firebaseLeaveRoom(){
+  if(db && state.roomId){
+    const roomId=state.roomId;
+    db.ref("rooms/"+roomId+"/left").set(uid).catch(()=>{});
+    db.ref("rooms/"+roomId+"/messages").off();
+    setTimeout(()=>{ db.ref("rooms/"+roomId).remove().catch(()=>{}); }, 1500);
+  }
+  firebaseLeaveQueue();
+}
+
+/* ---- age gate ---- */
+document.getElementById("ageCheck").addEventListener("change",e=>{ document.getElementById("ageBtn").disabled=!e.target.checked; });
+function confirmAge(){ sessionStorage.setItem("jelaadda-age","1"); document.getElementById("ageModal").classList.remove("on"); }
+
+/* ---- init ---- */
+document.getElementById("distSearch").addEventListener("input",e=>renderDistricts(e.target.value));
+document.getElementById("rulesPre").textContent = JSON.stringify(DB_RULES,null,2);
+applyLang();
+if(!sessionStorage.getItem("jelaadda-age")) document.getElementById("ageModal").classList.add("on");
+
+/* ---- PWA service worker (self-updating) ---- */
+if("serviceWorker" in navigator){
+  let refreshing=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{
+    if(refreshing) return; refreshing=true;
+    if(sessionStorage.getItem("jelaadda-sw-reloaded")) return;
+    sessionStorage.setItem("jelaadda-sw-reloaded","1"); location.reload();
+  });
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js").then(reg=>{
+      const check=()=>reg.update().catch(()=>{});
+      setInterval(check,30*60*1000);
+      document.addEventListener("visibilitychange",()=>{ if(!document.hidden) check(); });
+    }).catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
