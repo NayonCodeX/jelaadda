@@ -8,11 +8,11 @@
 ![Offline](https://img.shields.io/badge/offline-shell-007a3d)
 ![Bangla](https://img.shields.io/badge/language-Bangla%20%2B%20English-ff3d5a)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-v1.1.0-gold)
+![Version](https://img.shields.io/badge/version-v1.2.0-gold)
 
 **🌐 Live Demo:** https://nayoncodex.github.io/jelaadda/
 
-**⬇️ Download:** https://github.com/NayonCodeX/jelaadda/releases/tag/v1.1.0
+**⬇️ Download:** https://github.com/NayonCodeX/jelaadda/releases/tag/v1.2.0
 
 </div>
 
@@ -38,6 +38,13 @@
 - 🚦 **Rate limiting** against spam flooding
 - 🌐 **Bangla / English** one-tap toggle
 - 🌑 **Clean minimal dark theme** (v1.1.0) — near-black background, white typography, green accent, uncluttered centred hero and smooth chat bubbles
+- 🎨 **Unique buttons** (v1.2.0) — gradient shine start button, gradient-outline actions, press animations
+- 🎲 **Icebreaker** (v1.2.0) — random Bangla/English conversation-starter question in chat
+- 😊 **Mood picker** (v1.2.0) — happy/sad/bored/talkative/calm, shown to your partner, optional same-mood-first matching
+- 🎯 **Interest match %** (v1.2.0) — honest Jaccard calculation from shared interest tags
+- ⏱️ **Chat timer + milestones** (v1.2.0) — 1-minute and 5-minute badges
+- ❤️ **Emoji reactions** (v1.2.0) — double-tap or tap 😊 on any message; synced in live mode
+- 🏆 **District activity board** (v1.2.0) — real waiting counts per district in live mode; clearly labelled no-data in demo, never faked
 - 📱 **Installable PWA** — add to home screen, offline shell, self-updating
 - 🔒 **No accounts, no history** — chats are deleted when they end
 
