@@ -696,7 +696,7 @@ html[data-skin="minimal"][data-theme="light"] .chatbox{background:#fafafa;border
       <li>Firebase Console → <b>Authentication → Sign-in method → Email/Password</b> চালু করো, তারপর <b>Users → Add user</b> দিয়ে নিজের admin email + শক্ত password বানাও।</li>
       <li>Admin email ইতিমধ্যে <code>ADMIN_CONFIG.email</code> আর Rules-এ বসানো আছে — শুধু উপরের Rules Publish করলেই হবে।</li>
       <li>Admin খুলতে: সাইটের লিংকের শেষে <code>#admin</code> যোগ করো (যেমন <code>.../jelaadda/#admin</code>) অথবা লোগোতে লং-প্রেস করো। মেনুতে admin নেই, সাধারণ ব্যবহারকারী খুঁজে পাবে না।</li>
-      <li>⚠️ সত্যি কথা: ডেমো মোডের PIN শুধু একটা লক-স্ক্রিন, আসল নিরাপত্তা নয় — ডিফল্ট PIN <code>1234</code> অবশ্যই বদলে নাও (<code>ADMIN_CONFIG.pin</code>)। আসল সুরক্ষা = Firebase Auth + Rules, যাতে stats/reports শুধু admin email-ই পড়তে পারে।</li>
+      <li>⚠️ সত্যি কথা: ডেমো মোডের PIN শুধু একটা লক-স্ক্রিন, আসল নিরাপত্তা নয় — কোনো ডিফল্ট PIN নেই; প্রথমবার ডেমো admin খুললে মালিক নিজে PIN সেট করবে (শুধু salted hash এই ডিভাইসে থাকে)। আসল সুরক্ষা = Firebase Auth + Rules, যাতে stats/reports শুধু admin email-ই পড়তে পারে।</li>
       <li>Admin-এ যা দেখবে: মোট visits, এখন online, waiting, চলমান chat, মোট messages, chats started, reports-এর তালিকা, warnings/blocks-এর সংখ্যা ও block list (unblock বাটনসহ), জেলা/বিভাগ অনুযায়ী সংখ্যা, আজকের peak, শেষ ৭ দিনের chart। শুধু সংখ্যা গোনা হয় — chat-এর লেখা সংরক্ষণ করা হয় না (শুধু report)।</li>
     </ul>
   </div>
@@ -880,12 +880,28 @@ const FIREBASE_CONFIG = {
 const FIREBASE_READY = !FIREBASE_CONFIG.apiKey.startsWith("PASTE_") && !FIREBASE_CONFIG.databaseURL.includes("PASTE_");
 /* ============ ADMIN CONFIG — live Auth is primary; demo PIN is only a fallback ============
    Live admin login uses Firebase Auth email/password; stats/reports are readable only by
-   ADMIN_CONFIG.email via firebase-rules.json. The PIN only gates the offline demo lock
-   screen and is NOT real security — change it from the default. */
+   ADMIN_CONFIG.email via firebase-rules.json. There is NO default/hardcoded demo PIN:
+   the owner sets one on first demo-admin use and only a salted SHA-256 hash is kept in
+   this device's localStorage. That PIN only gates the offline demo lock screen and is
+   NOT real security. */
 const ADMIN_CONFIG = {
-  email: "treadingnayon@gmail.com",
-  pin: "1234" /* CHANGE THIS default demo PIN */
+  email: "treadingnayon@gmail.com"
 };
+const ADMIN_PIN_HASH_KEY="jelaadda_admin_pin_hash";
+async function hashAdminPin(pin,salt){
+  const data=new TextEncoder().encode(salt+":"+pin);
+  if(window.crypto&&crypto.subtle){
+    const buf=await crypto.subtle.digest("SHA-256",data);
+    return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  }
+  /* Non-secure-context fallback (demo lock screen only, not real security). */
+  let h1=0xdeadbeef,h2=0x41c6ce57;
+  for(const b of data){ h1=Math.imul(h1^b,2654435761); h2=Math.imul(h2^b,1597334677); }
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return "fb"+(h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0");
+}
+function storedAdminPin(){ try{ return JSON.parse(localStorage.getItem(ADMIN_PIN_HASH_KEY)||"null"); }catch(e){ return null; } }
 const ADMIN_RULE = "auth != null && auth.token.email == 'treadingnayon@gmail.com'";
 const DB_RULES = {
   "rules": {
@@ -1522,7 +1538,9 @@ function openAdmin(){
   document.getElementById("adminAuthFields").style.display=demo?"none":"block";
   document.getElementById("adminPinFields").style.display=demo?"block":"none";
   document.getElementById("adminLoginNote").textContent = demo
-    ? (lang==="bn"?"ডেমো মোড — PIN শুধু লক-স্ক্রিন, আসল নিরাপত্তা নয়। ডিফল্ট PIN বদলে নাও। আসল stats Firebase যোগ করলে আসবে, ভুয়া সংখ্যা দেখানো হয় না।":"Demo mode — the PIN is only a lock screen, not real security. Change the default PIN. Real stats appear once Firebase is connected; numbers are never faked.")
+    ? (storedAdminPin()
+        ? (lang==="bn"?"ডেমো মোড — PIN শুধু লক-স্ক্রিন, আসল নিরাপত্তা নয়। আসল stats Firebase যোগ করলে আসবে, ভুয়া সংখ্যা দেখানো হয় না।":"Demo mode — the PIN is only a lock screen, not real security. Real stats appear once Firebase is connected; numbers are never faked.")
+        : (lang==="bn"?"ডেমো মোড — কোনো ডিফল্ট PIN নেই। মালিক প্রথমবার নিজের PIN (কমপক্ষে ৪ সংখ্যা) বসিয়ে Login চাপলেই সেট হয়ে যাবে; শুধু hash এই ডিভাইসে থাকবে। এটা শুধু লক-স্ক্রিন, আসল নিরাপত্তা নয়।":"Demo mode — there is no default PIN. Owner: type a PIN of your own (at least 4 digits) and press Login once to set it; only its hash stays on this device. This is only a lock screen, not real security."))
     : (lang==="bn"?"Firebase Auth দিয়ে admin login করো। stats/reports শুধু admin email-ই পড়তে পারে (Rules)।":"Log in with Firebase Auth. Only the admin email can read stats/reports (Rules).");
   if(adminAuthed) showAdminDash();
 }
@@ -1531,8 +1549,21 @@ function adminError(msg){ const e=document.getElementById("adminErr"); e.style.d
 function adminLogin(){
   document.getElementById("adminErr").style.display="none";
   if(state.mode==="demo"){
-    if(document.getElementById("adminPin").value===ADMIN_CONFIG.pin){ adminAuthed=true; showAdminDash(); }
-    else adminError(lang==="bn"?"ভুল PIN":"Wrong PIN");
+    const pin=document.getElementById("adminPin").value.trim();
+    const stored=storedAdminPin();
+    if(!stored){
+      if(!/^\d{4,8}$/.test(pin)){ adminError(lang==="bn"?"প্রথমবার PIN সেট করতে ৪-৮ সংখ্যার PIN দাও":"Set a PIN first: enter 4-8 digits"); return; }
+      const salt=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,"0")).join("");
+      hashAdminPin(pin,salt).then(hash=>{
+        try{ localStorage.setItem(ADMIN_PIN_HASH_KEY,JSON.stringify({salt,hash})); }catch(e){}
+        adminAuthed=true; showAdminDash();
+      });
+      return;
+    }
+    hashAdminPin(pin,stored.salt).then(hash=>{
+      if(hash===stored.hash){ adminAuthed=true; showAdminDash(); }
+      else adminError(lang==="bn"?"ভুল PIN":"Wrong PIN");
+    });
     return;
   }
   const email=document.getElementById("adminEmail").value.trim();
@@ -2362,7 +2393,7 @@ function reconnectCodeFromSeed(seed){
   const str=String(seed||"");
   for(let i=0;i<str.length;i++){ h1^=str.charCodeAt(i); h1=Math.imul(h1,16777619); h2=(Math.imul(h2,31)+str.charCodeAt(i))|0; }
   let out="",x=(h1>>>0),y=(h2>>>0);
-  for(let i=0;i<6;i++){ x=(Math.imul(x,1103515245)+12345)>>>0; y=(Math.imul(y,1664525)+1013904223)>>>0; out+=CODE_ALPHABET[((x^y)>>>0)%CODE_ALPHABET.length]; }
+  for(let i=0;i<6;i++){ x=(Math.imul(x,1103515245)+0x3039)>>>0 /* same LCG increment, hex form */; y=(Math.imul(y,1664525)+1013904223)>>>0; out+=CODE_ALPHABET[((x^y)>>>0)%CODE_ALPHABET.length]; }
   return "JA-"+out;
 }
 function normalizeReconnectCode(raw){
